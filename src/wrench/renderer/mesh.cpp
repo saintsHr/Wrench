@@ -93,6 +93,14 @@ Mesh::Mesh(Mesh&& other) noexcept {
 	other.vao_ = 0;
 }
 
+Mesh::Mesh() {
+    Log(
+        LogLevel::Info,
+        LogCategory::Renderer,
+        "Creating empty mesh."
+    );
+}
+
 Mesh& Mesh::operator=(Mesh&& other) noexcept {
 	if (this == &other) return *this;
 
@@ -121,6 +129,10 @@ Mesh& Mesh::operator=(Mesh&& other) noexcept {
 }
 
 void Mesh::upload(const MeshData& data) {
+    if (vao_ == 0) glCreateVertexArrays(1, &vao_);
+    if (vbo_ == 0) glCreateBuffers(1, &vbo_);
+    if (ebo_ == 0) glCreateBuffers(1, &ebo_);
+
 	indexCount_ = static_cast<unsigned int>(data.indices.size());
 
 	Log(

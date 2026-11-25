@@ -1,5 +1,6 @@
-#!/bin/sh
-set -e
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
 
 BUILD_TYPE=$(echo "${1:-debug}" | tr '[:lower:]' '[:upper:]')
 

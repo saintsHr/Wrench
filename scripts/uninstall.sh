@@ -1,5 +1,6 @@
-#!/bin/sh
-set -e
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
 
 sudo rm -rf /usr/local/lib/libwrench.a
 sudo rm -rf /usr/local/lib/cmake/wrench

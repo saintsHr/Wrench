@@ -29,6 +29,7 @@ SOFTWARE.
 #include "wrench/utils/log.hpp"
 #include "wrench/window/window.hpp"
 #include "_embedded_shaders.hpp"
+#include <cstddef>
 #include <glad.h>
 #include <GL/gl.h>
 #include <GLFW/glfw3.h>
@@ -206,7 +207,7 @@ void Renderer::renderScene(Scene::Scene& scene) {
     for (auto* drawable : drawables) {
         Scene::Node* ownerNode = scene.getNode(drawable->owner);
 
-        if (!drawable->mesh) {
+        if (drawable->mesh == nullptr) {
             Log(
                 LogLevel::Warning, LogCategory::Renderer,
                 "Skipping drawable on node '{}': invalid mesh.",
@@ -216,7 +217,7 @@ void Renderer::renderScene(Scene::Scene& scene) {
         }
 
         auto* transform = scene.getComponentOfType<Scene::TransformComponent>(drawable->owner);
-        if (!transform) {
+        if (transform == nullptr) {
             Log(
                 LogLevel::Warning, LogCategory::Renderer,
                 "Skipping drawable on node '{}': no TransformComponent.",

@@ -44,6 +44,7 @@ struct MeshData {
 class Mesh {
 public:
 	Mesh(const MeshData& data);
+	Mesh();
 	~Mesh();
 
 	Mesh(const Mesh&) = delete;
