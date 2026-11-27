@@ -166,8 +166,8 @@ public:
 	static Mat4 lookAt(const Vec3& eye, const Vec3& target, const Vec3& up) {
 		Mat4 result;
 
-		Vec3 zAxis = (eye - target).normalize();
-		Vec3 xAxis = Vec3::cross(up, zAxis).normalize();
+		Vec3 zAxis = (eye - target).normalized();
+		Vec3 xAxis = Vec3::cross(up, zAxis).normalized();
 		Vec3 yAxis = Vec3::cross(zAxis, xAxis);
 
 		result(0,0) = xAxis.x;  result(1,0) = xAxis.y;  result(2,0) = xAxis.z;

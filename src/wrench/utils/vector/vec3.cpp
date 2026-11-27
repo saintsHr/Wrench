@@ -140,16 +140,30 @@ float Vec3::length() const {
 	);
 }
 
-Vec3 Vec3::normalize() const {
-	Vec3 result;
+Vec3 Vec3::normalized() const {
+    float len = length();
 
-	float len = length();
+    if (len <= 1e-6f) {
+        return Vec3(0.0f);
+    }
 
-	result.x = x / len;
-	result.y = y / len;
-	result.z = z / len;
+    return *this / len;
+}
 
-	return result;
+void Vec3::normalize() {
+    float len = length();
+
+    if (len <= 1e-6f) {
+        x = 0.0f;
+        y = 0.0f;
+        z = 0.0f;
+
+        return;
+    }
+
+    x /= len;
+    y /= len;
+    z /= len;
 }
 
 Vec3 Vec3::cross(const Vec3& a, const Vec3& b) {

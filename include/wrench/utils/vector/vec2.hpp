@@ -49,7 +49,8 @@ public:
 	friend Vec2 operator*(float scalar, const Vec2& v);
 	friend Vec2 operator/(float scalar, const Vec2& v);
 
-	Vec2 normalize() const;
+	Vec2 normalized() const;
+	void normalize();
 	float length() const;
 	static float dot(const Vec2& a, const Vec2& b);
 

@@ -129,15 +129,28 @@ Vec2 operator/(float scalar, const Vec2& v) {
     return v / scalar;
 }
 
-Vec2 Vec2::normalize() const {
-	Vec2 result;
+Vec2 Vec2::normalized() const {
+    float len = length();
 
-	float len = length();
+    if (len <= 1e-6f) {
+        return Vec2(0.0f, 0.0f);
+    }
 
-	result.x = x / len;
-	result.y = y / len;
+    return *this / len;
+}
 
-	return result;
+void Vec2::normalize() {
+    float len = length();
+
+    if (len <= 1e-6f) {
+        x = 0.0f;
+        y = 0.0f;
+
+        return;
+    }
+
+    x /= len;
+    y /= len;
 }
 
 float Vec2::dot(const Vec2& a, const Vec2& b) {

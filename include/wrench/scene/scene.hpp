@@ -194,17 +194,16 @@ public:
     }
 
     template<typename T, typename... Args>
-    T& addComponent(Args&&... args) {
+    T* addComponent(Args&&... args) {
+        if (!valid()) return nullptr;
+
         ComponentID cid = scene_->createComponent<T>(
             id_, std::forward<Args>(args)...
         );
 
-        T* component = dynamic_cast<T*>(
-            scene_->getComponent(cid)
-        );
+        if (cid == InvalidComponent) return nullptr;
 
-        assert(component);
-        return *component;
+        return static_cast<T*>(scene_->getComponent(cid));
     }
 
     template<typename T>

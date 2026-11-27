@@ -103,7 +103,7 @@ public:
 	static Quaternion fromAxisAngle(const Vec3& axis, float degrees) {
 		Quaternion result = identity();
 
-		Vec3 normalizedAxis = axis.normalize();
+		Vec3 normalizedAxis = axis.normalized();
 		float radians = Math::degreesToRadians(degrees);
 
 		float sinHalfRad = std::sin(radians / 2);
@@ -172,8 +172,8 @@ public:
 	}
 
 	static Quaternion lookRotation(const Vec3& forward, const Vec3& up)	{
-	    Vec3 f = -(forward).normalize();
-	    Vec3 r = Vec3::cross(up, f).normalize();
+	    Vec3 f = -(forward).normalized();
+	    Vec3 r = Vec3::cross(up, f).normalized();
 	    Vec3 u = Vec3::cross(f, r);
 
 	    Quaternion result;
