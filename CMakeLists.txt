@@ -79,11 +79,14 @@ add_library(Wrench STATIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/utils/vector/vec3.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/utils/vector/vec2.cpp
 
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/assets/image.cpp
+
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/input/input.cpp
 
     ${GENERATED_SHADER_CPP}
 
     ${CMAKE_CURRENT_SOURCE_DIR}/third_party/src/glad.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/src/stb_image.c
 )
 
 add_library(Wrench::Wrench ALIAS Wrench)
