@@ -30,21 +30,21 @@ SOFTWARE.
 
 namespace Wrench {
 
-enum class RotationSpace {
+enum class TransformSpace {
     Local, World
 };
 
-enum class RotationOrder {
+enum class TransformOrder {
     XYZ, XZY,
     YXZ, YZX,
     ZXY, ZYX
 };
 
-struct RotationOptions {
-    RotationSpace x = RotationSpace::Local;
-    RotationSpace y = RotationSpace::Local;
-    RotationSpace z = RotationSpace::Local;
-    RotationOrder order = RotationOrder::XYZ;
+struct TransformOptions {
+    TransformOrder order = TransformOrder::XYZ;
+    TransformSpace x = TransformSpace::Local;
+    TransformSpace y = TransformSpace::Local;
+    TransformSpace z = TransformSpace::Local;
 };
 
 class Transform {
@@ -71,11 +71,11 @@ public:
 
 	void rotateBy(
         const Vec3& deltaRotation,
-        const RotationOptions& options = {}
+        const TransformOptions& options = TransformOptions()
 	) {
         struct AxisRotation {
             Quaternion rotation;
-            RotationSpace space;
+            TransformSpace space;
         };
 
         AxisRotation axes[3] = {
@@ -103,41 +103,41 @@ public:
         };
 
         auto applyRotation = [&](const AxisRotation& axis) {
-            rotateBy(axis.rotation, axis.space);
+            applyQuaternion(axis.rotation, axis.space);
         };
 
         switch (options.order) {
-            case RotationOrder::XYZ: {
+            case TransformOrder::XYZ: {
                 applyRotation(axes[0]);
                 applyRotation(axes[1]);
                 applyRotation(axes[2]);
                 break;
             }
-            case RotationOrder::XZY: {
+            case TransformOrder::XZY: {
                 applyRotation(axes[0]);
                 applyRotation(axes[2]);
                 applyRotation(axes[1]);
                 break;
             }
-            case RotationOrder::YXZ: {
+            case TransformOrder::YXZ: {
                 applyRotation(axes[1]);
                 applyRotation(axes[0]);
                 applyRotation(axes[2]);
                 break;
             }
-            case RotationOrder::YZX: {
+            case TransformOrder::YZX: {
                 applyRotation(axes[1]);
                 applyRotation(axes[2]);
                 applyRotation(axes[0]);
                 break;
             }
-            case RotationOrder::ZXY: {
+            case TransformOrder::ZXY: {
                 applyRotation(axes[2]);
                 applyRotation(axes[0]);
                 applyRotation(axes[1]);
                 break;
             }
-            case RotationOrder::ZYX: {
+            case TransformOrder::ZYX: {
                 applyRotation(axes[2]);
                 applyRotation(axes[1]);
                 applyRotation(axes[0]);
@@ -148,43 +148,55 @@ public:
         rotation.normalize();
 	}
 
-	void rotateBy(const Quaternion& deltaRotation, RotationSpace space = RotationSpace::Local) {
-        switch (space) {
-            case RotationSpace::Local: rotation = rotation * deltaRotation; break;
-            case RotationSpace::World: rotation = deltaRotation * rotation; break;
-        }
+	void moveBy(
+        const Vec3& deltaPosition,
+        const TransformOptions& options = TransformOptions()
+	) {
+        Vec3 localPart(
+            options.x == TransformSpace::Local ? deltaPosition.x : 0.0f,
+            options.y == TransformSpace::Local ? deltaPosition.y : 0.0f,
+            options.z == TransformSpace::Local ? deltaPosition.z : 0.0f
+        );
 
-		rotation.normalize();
+        Vec3 worldPart(
+            options.x == TransformSpace::World ? deltaPosition.x : 0.0f,
+            options.y == TransformSpace::World ? deltaPosition.y : 0.0f,
+            options.z == TransformSpace::World ? deltaPosition.z : 0.0f
+        );
+
+        position = position + (rotation * localPart) + worldPart;
 	}
 
-	void moveBy(const Vec3& deltaPosition) {
-		position = position + deltaPosition;
+	void scaleBy(
+	    const Vec3& deltaScale,
+		const TransformOptions& options = TransformOptions()
+	) {
+    	(void)options;
+        scale = scale * deltaScale;
 	}
 
-	void scaleBy(const Vec3& deltaScale) {
-		scale = scale * deltaScale;
+	void setRotation(
+        const Vec3& newRotation,
+        const TransformOptions& options = TransformOptions()
+	) {
+        rotation = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
+        rotateBy(newRotation, options);
 	}
 
-	void setRotation(const Vec3& newRotation) {
-    	rotation = (
-    		Quaternion::fromAxisAngle(Vec3(1,0,0), newRotation.x) *
-    		Quaternion::fromAxisAngle(Vec3(0,1,0), newRotation.y) *
-			Quaternion::fromAxisAngle(Vec3(0,0,1), newRotation.z)
-		);
-
-        rotation.normalize();
+	void setPosition(
+        const Vec3& newPosition,
+        const TransformOptions& options = TransformOptions()
+	) {
+        (void)options;
+        position = newPosition;
 	}
 
-	void setRotation(const Quaternion& newRotation) {
-    	rotation = newRotation;
-	}
-
-	void setPosition(const Vec3& newPosition) {
-    	position = newPosition;
-	}
-
-	void setScale(const Vec3& newScale) {
-    	scale = newScale;
+	void setScale(
+        const Vec3& newScale,
+        const TransformOptions& options = TransformOptions()
+	) {
+        (void)options;
+        scale = newScale;
 	}
 
 	Vec3 forward() const {
@@ -211,7 +223,23 @@ public:
 protected:
 
 private:
+    void applyQuaternion(
+        const Quaternion& deltaRotation,
+        TransformSpace space
+    ) {
+        switch (space) {
+            case TransformSpace::Local: {
+                rotation = rotation * deltaRotation;
+                break;
+            }
+            case TransformSpace::World: {
+                rotation = deltaRotation * rotation;
+                break;
+            }
+        }
 
+        rotation.normalize();
+    }
 };
 
 }

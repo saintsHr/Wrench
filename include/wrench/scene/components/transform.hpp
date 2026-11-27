@@ -26,33 +26,58 @@ SOFTWARE.
 
 #include "wrench/scene/scene.hpp"
 #include "wrench/utils/vector/transform.hpp"
+#include "wrench/utils/vector/vec3.hpp"
 
 namespace Wrench::Scene {
 
 class TransformComponent : public Component {
 public:
-    Mat4 toMat4() const;
+    Mat4 getMatrix() const;
+    Mat4 getWorldMatrix() const;
 
-    void rotateBy(const Vec3& deltaRotation, const RotationOptions& options = {});
-    void rotateBy(const Quaternion& deltaRotation, RotationSpace space = RotationSpace::Local);
-    void moveBy(const Vec3& deltaPosition);
-    void scaleBy(const Vec3& deltaScale);
+    Vec3 getPosition() const;
+    Vec3 getRotation() const;
+    Vec3 getScale() const;
 
-    void setRotation(const Vec3& r);
-    void setRotation(const Quaternion& r);
-    void setPosition(const Vec3& p);
-    void setScale(const Vec3& s);
+    Vec3 getWorldPosition() const;
+    Vec3 getWorldRotation() const;
+    Vec3 getWorldScale() const;
+
+    void setPosition(
+        const Vec3& position,
+        const TransformOptions& options = {}
+    );
+
+    void setRotation(
+        const Vec3& rotation,
+        const TransformOptions& options = {}
+    );
+
+    void setScale(
+        const Vec3& scale,
+        const TransformOptions& options = {}
+    );
+
+    void moveBy(
+        const Vec3& deltaPosition,
+        const TransformOptions& options = {}
+    );
+
+    void rotateBy(
+        const Vec3& deltaRotation,
+        const TransformOptions& options = {}
+    );
+
+    void scaleBy(
+        const Vec3& deltaScale,
+        const TransformOptions& options = {}
+    );
 
     void lookAt(const Vec3& target);
 
     Vec3 forward() const;
     Vec3 right() const;
     Vec3 up() const;
-
-    Mat4 getWorldMatrix() const;
-    Vec3 getWorldPosition() const;
-    Vec3 getWorldScale() const;
-    Quaternion getWorldRotation() const;
 
 protected:
 

@@ -129,6 +129,32 @@ public:
 		return result;
 	}
 
+	Vec3 toEuler() const {
+        Vec3 result;
+
+        float sinr_cosp = 2.0f * (w * x + y * z);
+        float cosr_cosp = 1.0f - 2.0f * (x * x + y * y);
+        result.x = std::atan2(sinr_cosp, cosr_cosp);
+
+        float sinp = 2.0f * (w * y - z * x);
+
+        if (std::abs(sinp) >= 1.0f) {
+            result.y = std::copysign(Math::PI / 2.0f, sinp);
+        } else {
+            result.y = std::asin(sinp);
+        }
+
+        float siny_cosp = 2.0f * (w * z + x * y);
+        float cosy_cosp = 1.0f - 2.0f * (y * y + z * z);
+        result.z = std::atan2(siny_cosp, cosy_cosp);
+
+        result.x = Math::radiansToDegrees(result.x);
+        result.y = Math::radiansToDegrees(result.y);
+        result.z = Math::radiansToDegrees(result.z);
+
+        return result;
+	}
+
 	Mat4 toMat4() const {
 		Mat4 result = Mat4::identity();
 
