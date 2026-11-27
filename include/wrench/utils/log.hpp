@@ -36,13 +36,14 @@ enum class LogLevel {
 	Info,
 	Warning,
 	Error,
-	Fatal,
+	Fatal
 };
 
 enum class LogCategory {
 	Core,
 	Window,
 	Renderer,
+	Assets
 };
 
 class Logger {

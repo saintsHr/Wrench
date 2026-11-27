@@ -48,3 +48,5 @@ SOFTWARE.
 #include "wrench/utils/timer.hpp"
 
 #include "wrench/input/input.hpp"
+
+#include "wrench/assets/image.hpp"
