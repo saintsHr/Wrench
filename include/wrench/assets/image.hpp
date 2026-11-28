@@ -24,6 +24,7 @@ SOFTWARE.
 
 #pragma once
 
+#include "wrench/assets/asset.hpp"
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -37,7 +38,7 @@ enum class ImageFormat {
     RGBA8
 };
 
-class Image {
+class Image : public Asset {
 public:
     Image();
     ~Image();

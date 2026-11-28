@@ -81,6 +81,7 @@ add_library(Wrench STATIC
 
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/assets/image.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/assets/texture.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/assets/manager.cpp
 
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/input/input.cpp
 

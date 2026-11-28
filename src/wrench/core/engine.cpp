@@ -217,4 +217,11 @@ const Logger& Engine::logger(void) const {
 	return logger_;
 }
 
+Assets::Manager& Engine::assetsManager(void) {
+    return assets_manager_;
+}
+const Assets::Manager& Engine::assetsManager(void) const {
+    return assets_manager_;
+}
+
 }

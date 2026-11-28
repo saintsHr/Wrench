@@ -40,7 +40,7 @@ enum class TextureWrap {
     ClampToBorder
 };
 
-class Texture {
+class Texture : public Asset {
 public:
     Texture();
     ~Texture();
