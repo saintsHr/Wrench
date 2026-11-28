@@ -24,6 +24,7 @@ SOFTWARE.
 
 #pragma once
 
+#include "wrench/assets/manager.hpp"
 #include "wrench/core/application.hpp"
 #include "wrench/input/input.hpp"
 #include "wrench/renderer/renderer.hpp"
@@ -55,6 +56,9 @@ public:
 	Logger& logger(void);
 	const Logger& logger(void) const;
 
+	Assets::Manager& assetsManager(void);
+	const Assets::Manager& assetsManager(void) const;
+
 protected:
 
 private:
@@ -67,6 +71,7 @@ private:
 	Input::Keyboard keyboard_;
 	Input::Mouse mouse_;
 	Logger logger_;
+	Assets::Manager assets_manager_;
 };
 
 }
