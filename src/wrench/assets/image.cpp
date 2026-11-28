@@ -26,13 +26,20 @@ SOFTWARE.
 #include "stb_image.h"
 #include "wrench/utils/log.hpp"
 #include <cstdint>
+#include <vector>
 
 namespace Wrench::Assets {
 
 namespace {
 
 static ImageFormat channels_to_format(int channels) {
-    return static_cast<ImageFormat>(channels);
+    switch (channels) {
+        case 1: return ImageFormat::R8;
+        case 2: return ImageFormat::RG8;
+        case 3: return ImageFormat::RGB8;
+        case 4: return ImageFormat::RGBA8;
+        default: return ImageFormat::RGBA8;
+    }
 }
 
 }
@@ -93,6 +100,10 @@ uint32_t Image::height() const {
 
 ImageFormat Image::format() const {
     return format_;
+}
+
+const std::vector<uint8_t>& Image::data() const {
+    return data_;
 }
 
 }
