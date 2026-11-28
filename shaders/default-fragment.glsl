@@ -11,9 +11,10 @@ in vec2 vUV;
 out vec4 fragColor;
 
 void main() {
-    if (uHasTexture) {
-        fragColor = texture(uTexture, vUV);
-    } else {
-        fragColor = vec4(uColor, 1.0);
-    }
+    vec4 finalColor = vec4(1.0, 1.0, 1.0, 1.0);
+
+    finalColor *= vec4(uColor, 1.0);
+    if (uHasTexture) finalColor *= texture(uTexture, vUV);
+
+    fragColor = finalColor;
 }
