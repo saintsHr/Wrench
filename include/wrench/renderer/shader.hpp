@@ -51,6 +51,8 @@ public:
 	void setUniformColor(const std::string& name, const Color& value) const;
 	void setUniformFloat(const std::string& name, float value) const;
 	void setUniformInt(const std::string& name, int value) const;
+	void setUniformUint(const std::string& name, unsigned int value) const;
+	void setUniformBool(const std::string& name, bool value) const;
 
 protected:
 

@@ -42,11 +42,15 @@ public:
     Image();
     ~Image();
 
+    Image(const Image&) = delete;
+    Image& operator=(const Image&) = delete;
+
     bool load(const std::string& filename);
 
     uint32_t width() const;
     uint32_t height() const;
     ImageFormat format() const;
+    const std::vector<uint8_t>& data() const;
 protected:
 
 private:

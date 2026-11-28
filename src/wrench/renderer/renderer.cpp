@@ -23,13 +23,15 @@ SOFTWARE.
 */
 
 #include "wrench/renderer/renderer.hpp"
+#include "wrench/assets/texture.hpp"
+#include "wrench/renderer/material.hpp"
 #include "wrench/scene/components/camera.hpp"
 #include "wrench/scene/components/drawable.hpp"
 #include "wrench/scene/components/transform.hpp"
+#include "wrench/scene/scene.hpp"
 #include "wrench/utils/log.hpp"
 #include "wrench/window/window.hpp"
 #include "_embedded_shaders.hpp"
-#include <cstddef>
 #include <glad.h>
 #include <GL/gl.h>
 #include <GLFW/glfw3.h>
@@ -227,14 +229,27 @@ void Renderer::renderScene(Scene::Scene& scene) {
         }
 
         Mat4 model = transform->getWorldMatrix();
-        Color color = drawable->material.color;
+
+        Material material = drawable->material;
 
         default_shader_->use();
 
         default_shader_->setUniformMat4("uModel", model);
         default_shader_->setUniformMat4("uView", view);
         default_shader_->setUniformMat4("uProjection", projection);
-        default_shader_->setUniformColor("uColor", color);
+        default_shader_->setUniformColor("uColor", material.color);
+
+        if (material.texture != nullptr) {
+            glBindTextureUnit(0, material.texture->id());
+            default_shader_->setUniformInt("uTexture", 0);
+            default_shader_->setUniformBool("uHasTexture", true);
+        } else {
+            glBindTextureUnit(0, 0);
+            default_shader_->setUniformInt("uTexture", 0);
+            default_shader_->setUniformBool("uHasTexture", false);
+        }
+
+        default_shader_->setUniformVec2("uTiling", material.tiling);
 
         drawable->mesh->draw();
     }

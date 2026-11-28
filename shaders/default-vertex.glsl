@@ -8,6 +8,8 @@ uniform mat4 uModel;
 uniform mat4 uView;
 uniform mat4 uProjection;
 
+uniform vec2 uTiling;
+
 out vec3 vPosition;
 out vec3 vNormal;
 out vec2 vUV;
@@ -17,5 +19,5 @@ void main() {
 
     vPosition = aPosition;
     vNormal = aNormal;
-    vUV = aUV;
+    vUV = aUV * uTiling;
 }

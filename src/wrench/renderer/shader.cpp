@@ -333,6 +333,22 @@ void Shader::setUniformInt(const std::string& name, int value) const {
 	glProgramUniform1i(program_, loc, value);
 }
 
+void Shader::setUniformUint(const std::string& name, unsigned int value) const {
+	int loc = get_uniform_location_(name);
+	if (loc == -1) return;
+	glProgramUniform1ui(program_, loc, value);
+}
+
+void Shader::setUniformBool(const std::string& name, bool value) const {
+    int loc = get_uniform_location_(name);
+	if (loc == -1) return;
+	if (value == true) {
+	    glProgramUniform1i(program_, loc, GL_TRUE);
+	} else {
+	    glProgramUniform1i(program_, loc, GL_FALSE);
+	}
+}
+
 int Shader::get_uniform_location_(const std::string& name) const {
 	auto it = cache_.find(name);
 	if (it != cache_.end()) return it->second;

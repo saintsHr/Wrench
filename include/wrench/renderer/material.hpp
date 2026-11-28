@@ -24,13 +24,17 @@ SOFTWARE.
 
 #pragma once
 
+#include "wrench/assets/texture.hpp"
 #include "wrench/utils/color.hpp"
+#include "wrench/utils/vector/vec2.hpp"
 
 namespace Wrench::Renderer {
 
 class Material {
 public:
 	Color color = Color(1.0f, 1.0f, 1.0f);
+	Assets::Texture *texture = nullptr;
+	Vec2 tiling = Vec2(1.0f, 1.0f);
 protected:
 
 private:

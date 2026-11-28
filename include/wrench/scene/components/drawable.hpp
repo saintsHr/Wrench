@@ -32,7 +32,7 @@ namespace Wrench::Scene {
 
 class DrawableComponent : public Component {
 public:
-    Renderer::Mesh* mesh = nullptr;
+    Renderer::Mesh *mesh = nullptr;
     Renderer::Material material;
 
 protected:
