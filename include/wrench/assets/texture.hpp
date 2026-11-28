@@ -48,12 +48,20 @@ public:
     Texture(const Texture&) = delete;
     Texture& operator=(const Texture&) = delete;
 
+    Texture(Texture&& other) noexcept;
+    Texture& operator=(Texture&& other) noexcept;
+
     void load(const Wrench::Assets::Image& image);
 
     void setFilter(TextureFilter filter);
+    void setMipmapFilter(TextureFilter filter);
+    void setMipmapLevels(unsigned int levels);
     void setWrap(TextureWrap wrap);
 
     TextureFilter filter() const;
+    TextureFilter mipmapFilter() const;
+    unsigned int mipmapLevels() const;
+    unsigned int mipmapLevelsMax() const;
     TextureWrap wrap() const;
     unsigned int id() const;
 
@@ -63,6 +71,9 @@ private:
     void apply_parameters_();
 
     TextureFilter filter_ = TextureFilter::Linear;
+    TextureFilter mipmaps_filter_ = TextureFilter::Linear;
+    unsigned int mipmaps_levels_ = 1;
+    unsigned int mipmap_levels_max_ = 1;
     TextureWrap wrap_ = TextureWrap::Repeat;
 
     unsigned int id_ = 0;

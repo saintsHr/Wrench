@@ -45,6 +45,9 @@ public:
     Image(const Image&) = delete;
     Image& operator=(const Image&) = delete;
 
+    Image(Image&& other) noexcept;
+    Image& operator=(Image&& other) noexcept;
+
     bool load(const std::string& filename);
 
     uint32_t width() const;

@@ -24,22 +24,13 @@ SOFTWARE.
 
 #include "wrench/assets/texture.hpp"
 #include "wrench/assets/image.hpp"
+#include <algorithm>
+#include <cmath>
 #include <glad.h>
 
 namespace Wrench::Assets {
 
 namespace {
-
-static GLenum format_internal_to_gl(ImageFormat format) {
-    switch (format) {
-        case ImageFormat::R8:    return GL_R8;
-        case ImageFormat::RG8:   return GL_RG8;
-        case ImageFormat::RGB8:  return GL_RGB8;
-        case ImageFormat::RGBA8: return GL_RGBA8;
-    }
-
-    return GL_RGBA8;
-}
 
 static GLenum format_to_gl(ImageFormat format) {
     switch (format) {
@@ -49,16 +40,18 @@ static GLenum format_to_gl(ImageFormat format) {
         case ImageFormat::RGBA8: return GL_RGBA;
     }
 
-    return GL_RGBA;
+    return GL_NONE;
 }
 
-static GLenum filter_to_gl(TextureFilter filter) {
-    switch (filter) {
-        case TextureFilter::Nearest: return GL_NEAREST;
-        case TextureFilter::Linear:  return GL_LINEAR;
+static GLenum format_internal_to_gl(ImageFormat format) {
+    switch (format) {
+        case ImageFormat::R8:    return GL_R8;
+        case ImageFormat::RG8:   return GL_RG8;
+        case ImageFormat::RGB8:  return GL_RGB8;
+        case ImageFormat::RGBA8: return GL_RGBA8;
     }
 
-    return GL_LINEAR;
+    return GL_NONE;
 }
 
 static GLenum wrap_to_gl(TextureWrap wrap) {
@@ -69,7 +62,38 @@ static GLenum wrap_to_gl(TextureWrap wrap) {
         case TextureWrap::ClampToBorder:  return GL_CLAMP_TO_BORDER;
     }
 
-    return GL_REPEAT;
+    return GL_NONE;
+}
+
+static GLenum filter_mag_to_gl(TextureFilter filter) {
+    switch (filter) {
+        case TextureFilter::Nearest: return GL_NEAREST;
+        case TextureFilter::Linear:  return GL_LINEAR;
+    }
+
+    return GL_NONE;
+}
+
+static GLenum filter_min_to_gl(
+    TextureFilter filter,
+    TextureFilter mipmapFilter,
+    unsigned int mipmapLevels
+) {
+    if (mipmapLevels <= 1) return filter_mag_to_gl(filter);
+
+    if (filter == TextureFilter::Nearest) {
+        return
+            mipmapFilter == TextureFilter::Nearest
+                ? GL_NEAREST_MIPMAP_NEAREST
+                : GL_NEAREST_MIPMAP_LINEAR
+        ;
+    }
+
+    return
+        mipmapFilter == TextureFilter::Nearest
+            ? GL_LINEAR_MIPMAP_NEAREST
+            : GL_LINEAR_MIPMAP_LINEAR
+    ;
 }
 
 }
@@ -87,6 +111,30 @@ Texture::~Texture() {
 }
 
 void Texture::load(const Wrench::Assets::Image& image) {
+    if (image.width() == 0 || image.height() == 0) return;
+    if (
+        image.width() > static_cast<unsigned int>(std::numeric_limits<GLsizei>::max()) ||
+        image.height() > static_cast<unsigned int>(std::numeric_limits<GLsizei>::max())
+    ) return;
+
+    const GLsizei width = static_cast<GLsizei>(image.width());
+    const GLsizei height = static_cast<GLsizei>(image.height());
+
+    const GLenum format = format_to_gl(image.format());
+    const GLenum internal_format = format_internal_to_gl(image.format());
+
+    if (format == GL_NONE || internal_format == GL_NONE) return;
+
+    mipmap_levels_max_ = 1 + static_cast<unsigned int>(
+        std::floor(std::log2(std::max(width, height)))
+    );
+
+    mipmaps_levels_ = std::clamp(
+        mipmaps_levels_,
+        1u,
+        mipmap_levels_max_
+    );
+
     if (id_ != 0) {
         glDeleteTextures(1, &id_);
         id_ = 0;
@@ -98,11 +146,14 @@ void Texture::load(const Wrench::Assets::Image& image) {
 
     glTextureStorage2D(
         id_,
-        1,
-        format_internal_to_gl(image.format()),
-        static_cast<GLsizei>(image.width()),
-        static_cast<GLsizei>(image.height())
+        static_cast<GLsizei>(mipmap_levels_max_),
+        internal_format,
+        width,
+        height
     );
+
+    GLint previous_unpack_alignment;
+    glGetIntegerv(GL_UNPACK_ALIGNMENT, &previous_unpack_alignment);
 
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
@@ -110,18 +161,32 @@ void Texture::load(const Wrench::Assets::Image& image) {
         id_,
         0,
         0, 0,
-        static_cast<GLsizei>(image.width()),
-        static_cast<GLsizei>(image.height()),
-        format_to_gl(image.format()),
+        width,
+        height,
+        format,
         GL_UNSIGNED_BYTE,
         image.data().data()
     );
+
+    glPixelStorei(GL_UNPACK_ALIGNMENT, previous_unpack_alignment);
+
+    glGenerateTextureMipmap(id_);
 
     apply_parameters_();
 }
 
 void Texture::setFilter(TextureFilter filter) {
     filter_ = filter;
+    apply_parameters_();
+}
+
+void Texture::setMipmapFilter(TextureFilter filter) {
+    mipmaps_filter_ = filter;
+    apply_parameters_();
+}
+
+void Texture::setMipmapLevels(unsigned int levels) {
+    mipmaps_levels_ = std::clamp(levels, 1u, mipmap_levels_max_);
     apply_parameters_();
 }
 
@@ -134,6 +199,18 @@ TextureFilter Texture::filter() const {
     return filter_;
 }
 
+TextureFilter Texture::mipmapFilter() const {
+    return mipmaps_filter_;
+}
+
+unsigned int Texture::mipmapLevels() const {
+    return mipmaps_levels_;
+}
+
+unsigned int Texture::mipmapLevelsMax() const {
+    return mipmap_levels_max_;
+}
+
 TextureWrap Texture::wrap() const {
     return wrap_;
 }
@@ -143,10 +220,41 @@ unsigned int Texture::id() const {
 }
 
 void Texture::apply_parameters_() {
-    glTextureParameteri(id_, GL_TEXTURE_MIN_FILTER, static_cast<GLint>(filter_to_gl(filter_)));
-    glTextureParameteri(id_, GL_TEXTURE_MAG_FILTER, static_cast<GLint>(filter_to_gl(filter_)));
-    glTextureParameteri(id_, GL_TEXTURE_WRAP_S, static_cast<GLint>(wrap_to_gl(wrap_)));
-    glTextureParameteri(id_, GL_TEXTURE_WRAP_T, static_cast<GLint>(wrap_to_gl(wrap_)));
+    if (id_ == 0) return;
+
+    glTextureParameteri(
+        id_,
+        GL_TEXTURE_MIN_FILTER,
+        static_cast<GLint>(
+            filter_min_to_gl(filter_, mipmaps_filter_, mipmaps_levels_)
+        )
+    );
+
+    glTextureParameteri(
+        id_,
+        GL_TEXTURE_MAG_FILTER,
+        static_cast<GLint>(
+            filter_mag_to_gl(filter_)
+        )
+    );
+
+    glTextureParameteri(
+        id_,
+        GL_TEXTURE_WRAP_S,
+        static_cast<GLint>(wrap_to_gl(wrap_))
+    );
+
+    glTextureParameteri(
+        id_,
+        GL_TEXTURE_WRAP_T,
+        static_cast<GLint>(wrap_to_gl(wrap_))
+    );
+
+    glTextureParameteri(
+        id_,
+        GL_TEXTURE_MAX_LEVEL,
+        static_cast<GLint>(mipmaps_levels_ - 1)
+    );
 }
 
 }
