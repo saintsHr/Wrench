@@ -41,7 +41,7 @@ public:
 	void renderScene(Scene::Scene& scene);
 
 protected:
-	
+
 private:
 	std::unique_ptr<Shader> default_shader_ = nullptr;
 };
