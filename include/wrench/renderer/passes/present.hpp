@@ -24,24 +24,28 @@ SOFTWARE.
 
 #pragma once
 
+#include "wrench/renderer/shader.hpp"
+#include <cstdint>
+#include <memory>
+
 namespace Wrench::Renderer::Passes {
-
-class ScenePass {
-public:
-
-protected:
-
-private:
-
-};
 
 class PresentPass {
 public:
+    PresentPass();
+    ~PresentPass();
 
+    PresentPass(const PresentPass&) = delete;
+    PresentPass& operator=(const PresentPass&) = delete;
+    PresentPass(PresentPass&& other) = delete;
+    PresentPass& operator=(PresentPass&& other) = delete;
+
+    void execute(unsigned int texture, uint32_t width, uint32_t height) const;
 protected:
 
 private:
-
+    std::unique_ptr<Shader> shader_ = nullptr;
+    unsigned int vao_ = 0;
 };
 
 }

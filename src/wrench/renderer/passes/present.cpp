@@ -22,10 +22,53 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#include "wrench/renderer/passes.hpp"
+#include "wrench/renderer/passes/present.hpp"
+#include "wrench/renderer/shader.hpp"
+#include "_embedded_shaders.hpp"
+#include <cstdint>
+#include <glad.h>
+#include <memory>
+
+namespace {
+
+void bind_screen(uint32_t width, uint32_t height) {
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, width, height);
+}
+
+}
 
 namespace Wrench::Renderer::Passes {
 
+PresentPass::PresentPass() {
+    shader_ = std::make_unique<Shader>(
+	    Wrench::Renderer::EmbeddedShaders::present_vertex_glsl,
+		Wrench::Renderer::EmbeddedShaders::present_fragment_glsl
+	);
 
+    shader_->setUniformInt("uTexture", 0);
+
+    glCreateVertexArrays(1, &vao_);
+}
+
+PresentPass::~PresentPass() {
+    if (vao_ != 0) {
+        glDeleteVertexArrays(1, &vao_);
+    }
+}
+
+void PresentPass::execute(unsigned int texture, uint32_t width, uint32_t height) const {
+    bind_screen(width, height);
+
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_STENCIL_TEST);
+    glDisable(GL_CULL_FACE);
+
+    shader_->use();
+    glBindTextureUnit(0, texture);
+    glBindVertexArray(vao_);
+
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+}
 
 }
