@@ -113,7 +113,13 @@ RenderTarget& RenderTarget::operator=(RenderTarget&& other) noexcept {
 
 void RenderTarget::bind() const {
     glBindFramebuffer(GL_FRAMEBUFFER, framebuffer_);
-    glViewport(0, 0, desc_.width, desc_.height);
+
+    glViewport(
+        0,
+        0,
+        static_cast<GLsizei>(desc_.width),
+        static_cast<GLsizei>(desc_.height)
+    );
 }
 
 void RenderTarget::resize(uint32_t width, uint32_t height) {
@@ -153,8 +159,8 @@ void RenderTarget::create_() {
         texture_color_,
         1,
         color_format_to_gl(desc_.colorFormat),
-        desc_.width,
-        desc_.height
+        static_cast<GLsizei>(desc_.width),
+        static_cast<GLsizei>(desc_.height)
     );
 
     glTextureParameteri(texture_color_, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -176,8 +182,8 @@ void RenderTarget::create_() {
             texture_depth_,
             1,
             depth_format_to_gl(desc_.depthFormat),
-            desc_.width,
-            desc_.height
+            static_cast<GLsizei>(desc_.width),
+            static_cast<GLsizei>(desc_.height)
         );
 
         glNamedFramebufferTexture(

@@ -119,9 +119,7 @@ void Engine::run(Application& app) {
 		mouse_.update();
 		app.onUpdate(dt);
 
-		renderer_.beginFrame();
 		app.onRender();
-		renderer_.endFrame();
 
 		window_.swapBuffers();
 

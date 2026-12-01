@@ -25,16 +25,18 @@ SOFTWARE.
 #include "wrench/renderer/renderer.hpp"
 #include "wrench/assets/texture.hpp"
 #include "wrench/renderer/material.hpp"
+#include "wrench/renderer/passes/scene.hpp"
+#include "wrench/renderer/target.hpp"
 #include "wrench/scene/components/camera.hpp"
 #include "wrench/scene/components/drawable.hpp"
 #include "wrench/scene/components/transform.hpp"
 #include "wrench/scene/scene.hpp"
 #include "wrench/utils/log.hpp"
 #include "wrench/window/window.hpp"
-#include "_embedded_shaders.hpp"
 #include <glad.h>
 #include <GL/gl.h>
 #include <GLFW/glfw3.h>
+#include <memory>
 #include <sys/cdefs.h>
 
 namespace {
@@ -108,9 +110,7 @@ void Renderer::init(Window::Window& window) {
 	Log(
 		LogLevel::Info,
 		LogCategory::Renderer,
-		"Configuring OpenGL...",
-		window.getSize().x,
-		window.getSize().y
+		"Configuring OpenGL..."
 	);
 
 	glfwSetFramebufferSizeCallback(
@@ -123,64 +123,29 @@ void Renderer::init(Window::Window& window) {
 		static_cast<int>(window.getSize().y)
 	);
 
-	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+	scene_target_ = std::make_unique<RenderTarget>(
+	    RenderTargetDesc(
+			static_cast<uint32_t>(window.getSize().x),
+			static_cast<uint32_t>(window.getSize().y),
+			ColorFormat::RGBA16F,
+			DepthFormat::DepthStencil
+		)
+	);
 
-	glEnable(GL_DEPTH_TEST);
-	glDepthFunc(GL_LESS);
-
-	glEnable(GL_CULL_FACE);
-	glCullFace(GL_BACK);
-	glFrontFace(GL_CCW);
-
-	glEnable(GL_STENCIL_TEST);
+	scene_pass_ = std::make_unique<Passes::ScenePass>();
+	present_pass_ = std::make_unique<Passes::PresentPass>();
 
 	Log(
 		LogLevel::Info,
 		LogCategory::Renderer,
-		"Configurated OpenGL.",
-		window.getSize().x,
-		window.getSize().y
-	);
-
-	Log(
-		LogLevel::Info,
-		LogCategory::Renderer,
-		"Compiling shaders...",
-		window.getSize().x,
-		window.getSize().y
-	);
-
-	default_shader_ = std::make_unique<Shader>(
-	    Wrench::Renderer::EmbeddedShaders::default_vertex_glsl,
-		Wrench::Renderer::EmbeddedShaders::default_fragment_glsl
+		"Configurated OpenGL."
 	);
 
 	Log(
 		LogLevel::Info,
 		LogCategory::Renderer,
-		"Shaders compiled.",
-		window.getSize().x,
-		window.getSize().y
+		"Renderer initialized."
 	);
-
-	Log(
-		LogLevel::Info,
-		LogCategory::Renderer,
-		"Renderer initialized.",
-		nullptr
-	);
-}
-
-void Renderer::beginFrame(void) {
-	glClear(
-		GL_COLOR_BUFFER_BIT |
-		GL_DEPTH_BUFFER_BIT |
-		GL_STENCIL_BUFFER_BIT
-	);
-}
-
-void Renderer::endFrame(void) {
-
 }
 
 void Renderer::renderScene(Scene::Scene& scene) {
@@ -204,55 +169,18 @@ void Renderer::renderScene(Scene::Scene& scene) {
     Mat4 view = cameraComp->getViewMatrix();
     Mat4 projection = cameraComp->getProjectionMatrix();
 
-    auto drawables = scene.getComponentsOfType<Scene::DrawableComponent>();
+    scene_pass_->execute(
+        scene,
+        view,
+        projection,
+        *scene_target_
+    );
 
-    for (auto* drawable : drawables) {
-        Scene::Node* ownerNode = scene.getNode(drawable->owner);
-
-        if (drawable->mesh == nullptr) {
-            Log(
-                LogLevel::Warning, LogCategory::Renderer,
-                "Skipping drawable on node '{}': invalid mesh.",
-                (ownerNode && !ownerNode->name.empty()) ? ownerNode->name : "(unnamed)"
-            );
-            continue;
-        }
-
-        auto* transform = scene.getComponentOfType<Scene::TransformComponent>(drawable->owner);
-        if (transform == nullptr) {
-            Log(
-                LogLevel::Warning, LogCategory::Renderer,
-                "Skipping drawable on node '{}': no TransformComponent.",
-                ownerNode->name.empty() ? "(unnamed)" : ownerNode->name
-            );
-            continue;
-        }
-
-        Mat4 model = transform->getWorldMatrix();
-
-        Material material = drawable->material;
-
-        default_shader_->use();
-
-        default_shader_->setUniformMat4("uModel", model);
-        default_shader_->setUniformMat4("uView", view);
-        default_shader_->setUniformMat4("uProjection", projection);
-        default_shader_->setUniformColor("uColor", material.color);
-
-        if (material.texture != nullptr) {
-            glBindTextureUnit(0, material.texture->id());
-            default_shader_->setUniformInt("uTexture", 0);
-            default_shader_->setUniformBool("uHasTexture", true);
-        } else {
-            glBindTextureUnit(0, 0);
-            default_shader_->setUniformInt("uTexture", 0);
-            default_shader_->setUniformBool("uHasTexture", false);
-        }
-
-        default_shader_->setUniformVec2("uTiling", material.tiling);
-
-        drawable->mesh->draw();
-    }
+    present_pass_->execute(
+        scene_target_->textureColor(),
+        scene_target_->desc().width,
+        scene_target_->desc().height
+    );
 }
 
 }
