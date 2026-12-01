@@ -24,7 +24,9 @@ SOFTWARE.
 
 #pragma once
 
-#include "wrench/renderer/shader.hpp"
+#include "wrench/renderer/passes/present.hpp"
+#include "wrench/renderer/passes/scene.hpp"
+#include "wrench/renderer/target.hpp"
 #include "wrench/scene/scene.hpp"
 #include "wrench/window/window.hpp"
 #include <memory>
@@ -34,16 +36,18 @@ namespace Wrench::Renderer {
 class Renderer {
 public:
 	void init(Window::Window& window);
-
-	void beginFrame(void);
-	void endFrame(void);
-
 	void renderScene(Scene::Scene& scene);
-
 protected:
-	
+
 private:
-	std::unique_ptr<Shader> default_shader_ = nullptr;
+    void framebuffer_size_callback_(uint32_t width, uint32_t height);
+
+    uint32_t framebuffer_width_ = 0;
+    uint32_t framebuffer_height_ = 0;
+
+    std::unique_ptr<RenderTarget> scene_target_ = nullptr;
+    std::unique_ptr<Passes::ScenePass> scene_pass_ = nullptr;
+	std::unique_ptr<Passes::PresentPass> present_pass_ = nullptr;
 };
 
 }
