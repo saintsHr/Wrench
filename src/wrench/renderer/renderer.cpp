@@ -23,13 +23,9 @@ SOFTWARE.
 */
 
 #include "wrench/renderer/renderer.hpp"
-#include "wrench/assets/texture.hpp"
-#include "wrench/renderer/material.hpp"
 #include "wrench/renderer/passes/scene.hpp"
 #include "wrench/renderer/target.hpp"
 #include "wrench/scene/components/camera.hpp"
-#include "wrench/scene/components/drawable.hpp"
-#include "wrench/scene/components/transform.hpp"
 #include "wrench/scene/scene.hpp"
 #include "wrench/utils/log.hpp"
 #include "wrench/window/window.hpp"
@@ -38,26 +34,6 @@ SOFTWARE.
 #include <GLFW/glfw3.h>
 #include <memory>
 #include <sys/cdefs.h>
-
-namespace {
-
-static void framebuffer_size_callback(
-	GLFWwindow* window,
-	int width, int height
-) {
-	static_cast<void>(window);
-    glViewport(0, 0, width, height);
-
-    Log(
-		Wrench::LogLevel::Debug,
-		Wrench::LogCategory::Renderer,
-		"Framebuffer resized: {}x{}.",
-		width,
-		height
-	);
-}
-
-}
 
 namespace Wrench::Renderer {
 
@@ -110,26 +86,34 @@ void Renderer::init(Window::Window& window) {
 	Log(
 		LogLevel::Info,
 		LogCategory::Renderer,
-		"Configuring OpenGL..."
+		"Configuring Renderer..."
 	);
 
-	glfwSetFramebufferSizeCallback(
-		window.nativeHandle(), framebuffer_size_callback
+	int framebuffer_width;
+	int framebuffer_height;
+
+	glfwGetFramebufferSize(
+        window.nativeHandle(),
+        &framebuffer_width,
+        &framebuffer_height
 	);
 
-	glViewport(
-		0, 0,
-		static_cast<int>(window.getSize().x),
-		static_cast<int>(window.getSize().y)
-	);
+	framebuffer_width_ = static_cast<uint32_t>(framebuffer_width);
+	framebuffer_height_ = static_cast<uint32_t>(framebuffer_height);
+
+	window.setFramebufferSizeCallback(
+        [this](uint32_t width, uint32_t height) {
+            framebuffer_size_callback_(width, height);
+        }
+    );
 
 	scene_target_ = std::make_unique<RenderTarget>(
-	    RenderTargetDesc(
-			static_cast<uint32_t>(window.getSize().x),
-			static_cast<uint32_t>(window.getSize().y),
-			ColorFormat::RGBA16F,
-			DepthFormat::DepthStencil
-		)
+        RenderTargetDesc(
+            framebuffer_width_,
+            framebuffer_height_,
+            ColorFormat::RGBA16F,
+            DepthFormat::DepthStencil
+        )
 	);
 
 	scene_pass_ = std::make_unique<Passes::ScenePass>();
@@ -138,7 +122,7 @@ void Renderer::init(Window::Window& window) {
 	Log(
 		LogLevel::Info,
 		LogCategory::Renderer,
-		"Configurated OpenGL."
+		"Configurated Renderer."
 	);
 
 	Log(
@@ -166,6 +150,10 @@ void Renderer::renderScene(Scene::Scene& scene) {
         return;
     }
 
+    cameraComp->aspectRatio =
+        static_cast<float>(scene_target_->desc().width) /
+        static_cast<float>(scene_target_->desc().height);
+
     Mat4 view = cameraComp->getViewMatrix();
     Mat4 projection = cameraComp->getProjectionMatrix();
 
@@ -179,7 +167,31 @@ void Renderer::renderScene(Scene::Scene& scene) {
     present_pass_->execute(
         scene_target_->textureColor(),
         scene_target_->desc().width,
-        scene_target_->desc().height
+        scene_target_->desc().height,
+        framebuffer_width_,
+        framebuffer_height_
+    );
+}
+
+void Renderer::framebuffer_size_callback_(
+    uint32_t width,
+    uint32_t height
+) {
+    if (width == 0 || height == 0) {
+        return;
+    }
+
+    framebuffer_width_ = width;
+    framebuffer_height_ = height;
+
+    scene_target_->resize(width, height);
+
+    Log(
+        LogLevel::Debug,
+        LogCategory::Renderer,
+        "Framebuffer resized: {}x{}.",
+        width,
+        height
     );
 }
 

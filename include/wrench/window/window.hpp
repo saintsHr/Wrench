@@ -25,6 +25,8 @@ SOFTWARE.
 #pragma once
 
 #include "wrench/utils/vector/vec2.hpp"
+#include <cstdint>
+#include <functional>
 #include <string>
 
 struct GLFWwindow;
@@ -38,6 +40,8 @@ namespace Wrench::Window {
 
 inline const Vec2 DEFAULT_WINDOW_SIZE(800, 600);
 inline const std::string DEFAULT_WINDOW_TITLE("Untitled Window");
+
+using FramebufferCallback = std::function<void(uint32_t, uint32_t)>;
 
 class Window {
 public:
@@ -58,6 +62,8 @@ public:
 	void setMouse(Wrench::Input::Mouse* mouse);
 	void setKeyboard(Wrench::Input::Keyboard* keyboard);
 
+	void setFramebufferSizeCallback(FramebufferCallback func);
+
 	bool shouldClose(void) const;
 
 	void pollEvents(void);
@@ -77,6 +83,9 @@ private:
 	Wrench::Input::Keyboard* keyboard_ = nullptr;
 	Wrench::Input::Mouse* mouse_ = nullptr;
 
+	FramebufferCallback framebuffer_size_callback_func_;
+
+	static void framebuffer_size_callback_(GLFWwindow* window, int width, int height);
 	static void window_size_callback_(GLFWwindow* window, int width, int height);
 	static void key_callback_(GLFWwindow* window, int key, int scancode, int action, int mods);
 	static void mouse_button_callback_(GLFWwindow* window, int button, int action, int mods);

@@ -40,7 +40,13 @@ public:
     PresentPass(PresentPass&& other) = delete;
     PresentPass& operator=(PresentPass&& other) = delete;
 
-    void execute(unsigned int texture, uint32_t width, uint32_t height) const;
+    void execute(
+        unsigned int texture,
+        uint32_t source_width,
+        uint32_t source_height,
+        uint32_t target_width,
+        uint32_t target_height
+    ) const;
 protected:
 
 private:

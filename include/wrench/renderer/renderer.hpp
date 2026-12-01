@@ -40,6 +40,11 @@ public:
 protected:
 
 private:
+    void framebuffer_size_callback_(uint32_t width, uint32_t height);
+
+    uint32_t framebuffer_width_ = 0;
+    uint32_t framebuffer_height_ = 0;
+
     std::unique_ptr<RenderTarget> scene_target_ = nullptr;
     std::unique_ptr<Passes::ScenePass> scene_pass_ = nullptr;
 	std::unique_ptr<Passes::PresentPass> present_pass_ = nullptr;

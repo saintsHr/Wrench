@@ -31,9 +31,46 @@ SOFTWARE.
 
 namespace {
 
-void bind_screen(uint32_t width, uint32_t height) {
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glViewport(0, 0, static_cast<GLsizei>(width), static_cast<GLsizei>(height));
+struct Viewport {
+    GLint x;
+    GLint y;
+    GLsizei width;
+    GLsizei height;
+};
+
+Viewport calculate_viewport(
+    uint32_t source_width,
+    uint32_t source_height,
+    uint32_t target_width,
+    uint32_t target_height
+) {
+    const float source_aspect =
+        static_cast<float>(source_width) /
+        static_cast<float>(source_height);
+
+    const float target_aspect =
+        static_cast<float>(target_width) /
+        static_cast<float>(target_height);
+
+    uint32_t width = target_width;
+    uint32_t height = target_height;
+
+    if (source_aspect > target_aspect) {
+        height = static_cast<uint32_t>(
+            static_cast<float>(target_width) / source_aspect
+        );
+    } else {
+        width = static_cast<uint32_t>(
+            static_cast<float>(target_height) * source_aspect
+        );
+    }
+
+    return {
+        static_cast<GLint>((target_width - width) / 2),
+        static_cast<GLint>((target_height - height) / 2),
+        static_cast<GLsizei>(width),
+        static_cast<GLsizei>(height)
+    };
 }
 
 }
@@ -57,14 +94,54 @@ PresentPass::~PresentPass() {
     }
 }
 
-void PresentPass::execute(unsigned int texture, uint32_t width, uint32_t height) const {
-    bind_screen(width, height);
+void PresentPass::execute(
+    unsigned int texture,
+    uint32_t source_width,
+    uint32_t source_height,
+    uint32_t target_width,
+    uint32_t target_height
+) const {
+    if (
+        source_width == 0 || source_height == 0 ||
+        target_width == 0 || target_height == 0
+    ) {
+        return;
+    }
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    glViewport(
+        0,
+        0,
+        static_cast<GLsizei>(target_width),
+        static_cast<GLsizei>(target_height)
+    );
+
+    glDisable(GL_SCISSOR_TEST);
+
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    const Viewport viewport = calculate_viewport(
+        source_width,
+        source_height,
+        target_width,
+        target_height
+    );
+
+    glViewport(
+        viewport.x,
+        viewport.y,
+        viewport.width,
+        viewport.height
+    );
 
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_STENCIL_TEST);
     glDisable(GL_CULL_FACE);
 
     shader_->use();
+
     glBindTextureUnit(0, texture);
     glBindVertexArray(vao_);
 
