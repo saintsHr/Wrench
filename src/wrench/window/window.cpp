@@ -27,6 +27,8 @@ SOFTWARE.
 #include "wrench/utils/vector/vec2.hpp"
 #include "wrench/input/input.hpp"
 #include <GLFW/glfw3.h>
+#include <cstdint>
+#include <functional>
 
 namespace Wrench::Input {
     enum class Key;
@@ -238,6 +240,7 @@ void Window::create(void) {
 	raw_ = window;
 	glfwSetWindowUserPointer(raw_, this);
 
+	glfwSetFramebufferSizeCallback(raw_, framebuffer_size_callback_);
 	glfwSetWindowSizeCallback(raw_, window_size_callback_);
 	glfwSetMouseButtonCallback(raw_, mouse_button_callback_);
 	glfwSetCursorPosCallback(raw_, mouse_position_callback_);
@@ -385,6 +388,31 @@ void Window::setMouse(Wrench::Input::Mouse* mouse) {
 		LogCategory::Window,
 		"Connected mouse to window."
 	);
+}
+
+void Window::setFramebufferSizeCallback(std::function<void(uint32_t, uint32_t)> func) {
+    framebuffer_size_callback_func_ = std::move(func);
+
+    Log(
+		LogLevel::Debug,
+		LogCategory::Window,
+		"Framebuffer size callback registered."
+	);
+}
+
+void Window::framebuffer_size_callback_(GLFWwindow* window, int width, int height) {
+    Window *self = static_cast<Window *>(glfwGetWindowUserPointer(window));
+    if (self == nullptr) return;
+
+    FramebufferCallback callback = self->framebuffer_size_callback_func_;
+    if (callback == nullptr) return;
+
+    if (width <= 0 || height <= 0) return;
+
+    callback(
+        static_cast<uint32_t>(width),
+        static_cast<uint32_t>(height)
+    );
 }
 
 void Window::window_size_callback_(GLFWwindow* window, int width, int height) {
