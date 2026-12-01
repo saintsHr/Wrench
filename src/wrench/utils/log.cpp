@@ -78,6 +78,7 @@ const char* Logger::category_to_string_(LogCategory category) const {
 		case LogCategory::Core: return "Core";
 		case LogCategory::Window: return "Window";
 		case LogCategory::Renderer: return "Renderer";
+		case LogCategory::Assets: return "Assets";
 
 		default: return "Unknown";
 	}
