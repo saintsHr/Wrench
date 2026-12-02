@@ -24,7 +24,7 @@ SOFTWARE.
 
 #include "wrench/renderer/mesh.hpp"
 #include "wrench/utils/log.hpp"
-#include "wrench/utils/vector/math.hpp"
+#include "wrench/utils/math.hpp"
 #include <glad.h>
 #include <cmath>
 
