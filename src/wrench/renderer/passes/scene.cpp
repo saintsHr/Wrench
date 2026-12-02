@@ -35,8 +35,8 @@ namespace Wrench::Renderer::Passes {
 
 ScenePass::ScenePass() {
     shader_ = std::make_unique<Shader>(
-        Wrench::Renderer::EmbeddedShaders::default_vertex_glsl,
-		Wrench::Renderer::EmbeddedShaders::default_fragment_glsl
+        Wrench::Renderer::EmbeddedShaders::scene_vertex_glsl,
+		Wrench::Renderer::EmbeddedShaders::scene_fragment_glsl
     );
 
     shader_->setUniformInt("uTexture", 0);
