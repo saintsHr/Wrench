@@ -85,7 +85,9 @@ PresentPass::PresentPass() {
 
     shader_->setUniformInt("uTexture", 0);
 
-    glCreateVertexArrays(1, &vao_);
+    if (vao_ == 0) {
+        glCreateVertexArrays(1, &vao_);
+    }
 }
 
 PresentPass::~PresentPass() {

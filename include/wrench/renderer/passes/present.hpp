@@ -47,6 +47,7 @@ public:
         uint32_t target_width,
         uint32_t target_height
     ) const;
+
 protected:
 
 private:

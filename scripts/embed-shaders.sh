@@ -31,19 +31,17 @@ namespace Wrench::Renderer::EmbeddedShaders {
 
 EOF
 
-for shader in "$SHADER_DIR"/*.glsl; do
-    [ -e "$shader" ] || continue
+while IFS= read -r -d '' shader; do
+    relative_path="${shader#"$SHADER_DIR"/}"
+    varname=$(echo "$relative_path" | sed 's/[^a-zA-Z0-9]/_/g')
 
-    filename=$(basename "$shader")
-
-    varname=$(echo "$filename" | sed 's/[^a-zA-Z0-9]/_/g')
     if [[ "$varname" =~ ^[0-9] ]]; then
         varname="_$varname"
     fi
 
     echo "extern const char* const $varname;" >> "$HPP_OUT"
 
-    cat >> "$CPP_OUT" << EOF
+    cat >> "$CPP_OUT" <<EOF
 const char* const $varname = R"SHADER(
 
 $(cat "$shader")
@@ -51,7 +49,8 @@ $(cat "$shader")
 )SHADER";
 
 EOF
-done
+
+done < <(find "$SHADER_DIR" -type f -name '*.glsl' -print0 | sort -z)
 
 cat >> "$HPP_OUT" <<EOF
 

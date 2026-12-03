@@ -116,7 +116,17 @@ void Renderer::init(Window::Window& window) {
         )
 	);
 
+	fxaa_target_ = std::make_unique<RenderTarget>(
+        RenderTargetDesc(
+            scene_target_->desc().width,
+            scene_target_->desc().height,
+            scene_target_->desc().colorFormat,
+            DepthFormat::None
+        )
+	);
+
 	scene_pass_ = std::make_unique<Passes::ScenePass>();
+	fxaa_pass_ = std::make_unique<Passes::FXAAPass>();
 	present_pass_ = std::make_unique<Passes::PresentPass>();
 
 	Log(
@@ -164,10 +174,15 @@ void Renderer::renderScene(Scene::Scene& scene) {
         *scene_target_
     );
 
-    present_pass_->execute(
+    fxaa_pass_->execute(
         scene_target_->textureColor(),
-        scene_target_->desc().width,
-        scene_target_->desc().height,
+        *fxaa_target_
+    );
+
+    present_pass_->execute(
+        fxaa_target_->textureColor(),
+        fxaa_target_->desc().width,
+        fxaa_target_->desc().height,
         framebuffer_width_,
         framebuffer_height_
     );
@@ -185,6 +200,7 @@ void Renderer::framebuffer_size_callback_(
     framebuffer_height_ = height;
 
     scene_target_->resize(width, height);
+    fxaa_target_->resize(width, height);
 
     Log(
         LogLevel::Debug,

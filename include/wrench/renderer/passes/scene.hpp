@@ -48,6 +48,7 @@ public:
         const Mat4& projection,
         const RenderTarget& target
     ) const;
+
 protected:
 
 private:

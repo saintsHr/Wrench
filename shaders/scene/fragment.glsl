@@ -8,7 +8,7 @@ in vec3 vPosition;
 in vec3 vNormal;
 in vec2 vUV;
 
-out vec4 fragColor;
+out vec4 vColor;
 
 void main() {
     vec4 finalColor = vec4(1.0, 1.0, 1.0, 1.0);
@@ -16,5 +16,5 @@ void main() {
     finalColor *= vec4(uColor, 1.0);
     if (uHasTexture) finalColor *= texture(uTexture, vUV);
 
-    fragColor = finalColor;
+    vColor = finalColor;
 }

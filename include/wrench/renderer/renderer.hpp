@@ -24,6 +24,7 @@ SOFTWARE.
 
 #pragma once
 
+#include "wrench/renderer/passes/fxaa.hpp"
 #include "wrench/renderer/passes/present.hpp"
 #include "wrench/renderer/passes/scene.hpp"
 #include "wrench/renderer/target.hpp"
@@ -46,7 +47,10 @@ private:
     uint32_t framebuffer_height_ = 0;
 
     std::unique_ptr<RenderTarget> scene_target_ = nullptr;
+    std::unique_ptr<RenderTarget> fxaa_target_ = nullptr;
+
     std::unique_ptr<Passes::ScenePass> scene_pass_ = nullptr;
+    std::unique_ptr<Passes::FXAAPass> fxaa_pass_ = nullptr;
 	std::unique_ptr<Passes::PresentPass> present_pass_ = nullptr;
 };
 
