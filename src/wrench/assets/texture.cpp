@@ -24,6 +24,7 @@ SOFTWARE.
 
 #include "wrench/assets/texture.hpp"
 #include "wrench/assets/image.hpp"
+#include "wrench/utils/log.hpp"
 #include <algorithm>
 #include <cmath>
 #include <glad.h>
@@ -34,10 +35,21 @@ namespace {
 
 static GLenum format_to_gl(ImageFormat format) {
     switch (format) {
-        case ImageFormat::R8:    return GL_RED;
-        case ImageFormat::RG8:   return GL_RG;
-        case ImageFormat::RGB8:  return GL_RGB;
-        case ImageFormat::RGBA8: return GL_RGBA;
+        case ImageFormat::R8:
+        case ImageFormat::R32F:
+            return GL_RED;
+
+        case ImageFormat::RG8:
+        case ImageFormat::RG32F:
+            return GL_RG;
+
+        case ImageFormat::RGB8:
+        case ImageFormat::RGB32F:
+            return GL_RGB;
+
+        case ImageFormat::RGBA8:
+        case ImageFormat::RGBA32F:
+            return GL_RGBA;
     }
 
     return GL_NONE;
@@ -45,10 +57,15 @@ static GLenum format_to_gl(ImageFormat format) {
 
 static GLenum format_internal_to_gl(ImageFormat format) {
     switch (format) {
-        case ImageFormat::R8:    return GL_R8;
-        case ImageFormat::RG8:   return GL_RG8;
-        case ImageFormat::RGB8:  return GL_SRGB8;
-        case ImageFormat::RGBA8: return GL_SRGB8_ALPHA8;
+        case ImageFormat::R8:      return GL_R8;
+        case ImageFormat::RG8:     return GL_RG8;
+        case ImageFormat::RGB8:    return GL_SRGB8;
+        case ImageFormat::RGBA8:   return GL_SRGB8_ALPHA8;
+
+        case ImageFormat::R32F:    return GL_R32F;
+        case ImageFormat::RG32F:   return GL_RG32F;
+        case ImageFormat::RGB32F:  return GL_RGB32F;
+        case ImageFormat::RGBA32F: return GL_RGBA32F;
     }
 
     return GL_NONE;
@@ -96,6 +113,24 @@ static GLenum filter_min_to_gl(
     ;
 }
 
+static GLenum format_type_to_gl(ImageFormat format) {
+    switch (format) {
+        case ImageFormat::R8:
+        case ImageFormat::RG8:
+        case ImageFormat::RGB8:
+        case ImageFormat::RGBA8:
+            return GL_UNSIGNED_BYTE;
+
+        case ImageFormat::R32F:
+        case ImageFormat::RG32F:
+        case ImageFormat::RGB32F:
+        case ImageFormat::RGBA32F:
+            return GL_FLOAT;
+    }
+
+    return GL_NONE;
+}
+
 }
 
 Texture::Texture() {
@@ -112,6 +147,7 @@ Texture::~Texture() {
 
 void Texture::load(const Wrench::Assets::Image& image) {
     if (image.width() == 0 || image.height() == 0) return;
+
     if (
         image.width() > static_cast<unsigned int>(std::numeric_limits<GLsizei>::max()) ||
         image.height() > static_cast<unsigned int>(std::numeric_limits<GLsizei>::max())
@@ -122,8 +158,13 @@ void Texture::load(const Wrench::Assets::Image& image) {
 
     const GLenum format = format_to_gl(image.format());
     const GLenum internal_format = format_internal_to_gl(image.format());
+    const GLenum type = format_type_to_gl(image.format());
 
-    if (format == GL_NONE || internal_format == GL_NONE) return;
+    if (
+        format == GL_NONE ||
+        internal_format == GL_NONE ||
+        type == GL_NONE
+    ) return;
 
     mipmap_levels_max_ = 1 + static_cast<unsigned int>(
         std::floor(std::log2(std::max(width, height)))
@@ -135,14 +176,14 @@ void Texture::load(const Wrench::Assets::Image& image) {
         mipmap_levels_max_
     );
 
+    is_hdr_ = image.isHDR();
+
     if (id_ != 0) {
         glDeleteTextures(1, &id_);
         id_ = 0;
     }
 
-    if (id_ == 0) {
-        glCreateTextures(GL_TEXTURE_2D, 1, &id_);
-    }
+    glCreateTextures(GL_TEXTURE_2D, 1, &id_);
 
     glTextureStorage2D(
         id_,
@@ -157,6 +198,10 @@ void Texture::load(const Wrench::Assets::Image& image) {
 
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
+    const void* pixels = image.isHDR()
+        ? static_cast<const void*>(image.dataFloat().data())
+        : static_cast<const void*>(image.data().data());
+
     glTextureSubImage2D(
         id_,
         0,
@@ -164,8 +209,8 @@ void Texture::load(const Wrench::Assets::Image& image) {
         width,
         height,
         format,
-        GL_UNSIGNED_BYTE,
-        image.data().data()
+        type,
+        pixels
     );
 
     glPixelStorei(GL_UNPACK_ALIGNMENT, previous_unpack_alignment);
@@ -173,6 +218,14 @@ void Texture::load(const Wrench::Assets::Image& image) {
     glGenerateTextureMipmap(id_);
 
     apply_parameters_();
+
+    Log(
+        LogLevel::Info,
+        LogCategory::Assets,
+        "Loaded {} texture (ID: {}).",
+        isHDR() ? "HDR" : "LDR",
+        id_
+    );
 }
 
 void Texture::setFilter(TextureFilter filter) {
@@ -193,6 +246,10 @@ void Texture::setMipmapLevels(unsigned int levels) {
 void Texture::setWrap(TextureWrap wrap) {
     wrap_ = wrap;
     apply_parameters_();
+}
+
+bool Texture::isHDR() const {
+    return is_hdr_;
 }
 
 TextureFilter Texture::filter() const {

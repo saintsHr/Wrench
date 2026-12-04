@@ -58,6 +58,8 @@ public:
     void setMipmapLevels(unsigned int levels);
     void setWrap(TextureWrap wrap);
 
+    bool isHDR() const;
+
     TextureFilter filter() const;
     TextureFilter mipmapFilter() const;
     unsigned int mipmapLevels() const;
@@ -75,6 +77,8 @@ private:
     unsigned int mipmaps_levels_ = 1;
     unsigned int mipmap_levels_max_ = 1;
     TextureWrap wrap_ = TextureWrap::Repeat;
+
+    bool is_hdr_ = false;
 
     unsigned int id_ = 0;
 };
