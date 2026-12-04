@@ -47,8 +47,8 @@ static GLenum format_internal_to_gl(ImageFormat format) {
     switch (format) {
         case ImageFormat::R8:    return GL_R8;
         case ImageFormat::RG8:   return GL_RG8;
-        case ImageFormat::RGB8:  return GL_RGB8;
-        case ImageFormat::RGBA8: return GL_RGBA8;
+        case ImageFormat::RGB8:  return GL_SRGB8;
+        case ImageFormat::RGBA8: return GL_SRGB8_ALPHA8;
     }
 
     return GL_NONE;

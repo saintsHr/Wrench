@@ -184,7 +184,8 @@ void Renderer::renderScene(Scene::Scene& scene) {
         fxaa_target_->desc().width,
         fxaa_target_->desc().height,
         framebuffer_width_,
-        framebuffer_height_
+        framebuffer_height_,
+        cameraComp->exposure
     );
 }
 

@@ -45,7 +45,8 @@ public:
         uint32_t source_width,
         uint32_t source_height,
         uint32_t target_width,
-        uint32_t target_height
+        uint32_t target_height,
+        float exposure
     ) const;
 
 protected:

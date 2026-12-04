@@ -36,6 +36,7 @@ public:
     float aspectRatio =
         Wrench::Window::DEFAULT_WINDOW_SIZE.x /
         Wrench::Window::DEFAULT_WINDOW_SIZE.y;
+    float exposure = 1.0f;
 
     Mat4 getViewMatrix() const;
     Mat4 getProjectionMatrix() const;
