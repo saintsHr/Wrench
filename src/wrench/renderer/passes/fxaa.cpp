@@ -27,12 +27,6 @@ SOFTWARE.
 
 #include <glad.h>
 
-namespace {
-
-
-
-}
-
 namespace Wrench::Renderer::Passes {
 
 FXAAPass::FXAAPass() {
