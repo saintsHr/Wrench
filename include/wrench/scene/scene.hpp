@@ -24,6 +24,7 @@ SOFTWARE.
 
 #pragma once
 
+#include "wrench/scene/components/lights/ambient.hpp"
 #include "wrench/scene/data.hpp"
 #include <string>
 #include <vector>
@@ -163,6 +164,7 @@ public:
     bool isComponentValid(ComponentID id) const;
 
     NodeID activeCamera = InvalidNode;
+    Wrench::Scene::Lights::AmbientLight ambientLight;
 
 private:
     struct ComponentSlot {

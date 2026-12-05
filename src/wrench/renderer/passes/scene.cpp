@@ -99,9 +99,12 @@ void ScenePass::execute(
         shader_->setUniformMat4("uModel", model);
         shader_->setUniformMat4("uView", view);
         shader_->setUniformMat4("uProjection", projection);
+
+        shader_->setUniformColor("uAmbientLightColor", scene.ambientLight.color);
+        shader_->setUniformFloat("uAmbientLightIntensity", scene.ambientLight.intensity);
+
         shader_->setUniformColor("uColor", drawable->material.color);
         shader_->setUniformVec2("uTiling", drawable->material.tiling);
-
         if (drawable->material.texture != nullptr) {
             glBindTextureUnit(0, drawable->material.texture->id());
             shader_->setUniformBool("uHasTexture", true);

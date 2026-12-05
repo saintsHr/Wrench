@@ -78,6 +78,7 @@ add_library(Wrench STATIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/components/drawable.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/components/transform.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/scene.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/components/lights/ambient.cpp
 
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/utils/log.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/utils/timer.cpp
