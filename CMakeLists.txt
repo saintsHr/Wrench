@@ -69,7 +69,6 @@ add_library(Wrench STATIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/shader.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/mesh.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/present.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/bloom.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/scene.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/fxaa.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/hdr.cpp
