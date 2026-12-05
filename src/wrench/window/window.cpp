@@ -219,6 +219,16 @@ void Window::create(void) {
 		DEFAULT_WINDOW_TITLE
 	);
 
+	glfwWindowHint(GLFW_RED_BITS, 8);
+	glfwWindowHint(GLFW_GREEN_BITS, 8);
+	glfwWindowHint(GLFW_BLUE_BITS, 8);
+	glfwWindowHint(GLFW_ALPHA_BITS, 8);
+
+	glfwWindowHint(GLFW_DEPTH_BITS, 24);
+	glfwWindowHint(GLFW_STENCIL_BITS, 8);
+
+	glfwWindowHint(GLFW_DOUBLEBUFFER, GLFW_TRUE);
+
 	GLFWwindow* window = glfwCreateWindow(
 		static_cast<int>(DEFAULT_WINDOW_SIZE.x),
 		static_cast<int>(DEFAULT_WINDOW_SIZE.y),
