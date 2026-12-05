@@ -117,15 +117,6 @@ void Renderer::init(Window::Window& window) {
         )
 	);
 
-	bloom_target_ = std::make_unique<RenderTarget>(
-        RenderTargetDesc(
-            framebuffer_width_,
-            framebuffer_height_,
-            ColorFormat::RGBA16F,
-            DepthFormat::None
-        )
-	);
-
 	fxaa_target_ = std::make_unique<RenderTarget>(
         RenderTargetDesc(
             framebuffer_width_,
@@ -135,9 +126,19 @@ void Renderer::init(Window::Window& window) {
         )
 	);
 
+	hdr_target_ = std::make_unique<RenderTarget>(
+        RenderTargetDesc(
+            framebuffer_width_,
+            framebuffer_height_,
+            ColorFormat::RGBA16F,
+            DepthFormat::None
+        )
+	);
+
 	scene_pass_ = std::make_unique<Passes::ScenePass>();
-	bloom_pass_ = std::make_unique<Passes::BloomPass>();
 	fxaa_pass_ = std::make_unique<Passes::FXAAPass>();
+	hdr_pass_ = std::make_unique<Passes::HDRPass>();
+
 	present_pass_ = std::make_unique<Passes::PresentPass>();
 
 	Log(
@@ -185,13 +186,14 @@ void Renderer::renderScene(Scene::Scene& scene) {
         *scene_target_
     );
 
-    bloom_pass_->execute(
+    hdr_pass_->execute(
         scene_target_->textureColor(),
-        *bloom_target_
+        *hdr_target_,
+        cameraComp->exposure
     );
 
     fxaa_pass_->execute(
-        bloom_target_->textureColor(),
+        hdr_target_->textureColor(),
         *fxaa_target_
     );
 
@@ -200,8 +202,7 @@ void Renderer::renderScene(Scene::Scene& scene) {
         fxaa_target_->desc().width,
         fxaa_target_->desc().height,
         framebuffer_width_,
-        framebuffer_height_,
-        cameraComp->exposure
+        framebuffer_height_
     );
 }
 
@@ -218,7 +219,7 @@ void Renderer::framebuffer_size_callback_(
 
     scene_target_->resize(width, height);
     fxaa_target_->resize(width, height);
-    bloom_target_->resize(width, height);
+    hdr_target_->resize(width, height);
 
     Log(
         LogLevel::Debug,

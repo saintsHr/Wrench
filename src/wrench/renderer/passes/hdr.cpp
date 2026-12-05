@@ -22,17 +22,17 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#include "wrench/renderer/passes/bloom.hpp"
+#include "wrench/renderer/passes/hdr.hpp"
 #include "_embedded_shaders.hpp"
 
 #include <glad.h>
 
 namespace Wrench::Renderer::Passes {
 
-BloomPass::BloomPass() {
+HDRPass::HDRPass() {
     shader_ = std::make_unique<Shader>(
-	    Wrench::Renderer::EmbeddedShaders::bloom_vertex_glsl,
-		Wrench::Renderer::EmbeddedShaders::bloom_fragment_glsl
+	    Wrench::Renderer::EmbeddedShaders::hdr_vertex_glsl,
+		Wrench::Renderer::EmbeddedShaders::hdr_fragment_glsl
 	);
 
     shader_->setUniformInt("uTexture", 0);
@@ -42,15 +42,16 @@ BloomPass::BloomPass() {
     }
 }
 
-BloomPass::~BloomPass() {
+HDRPass::~HDRPass() {
     if (vao_ != 0) {
         glDeleteVertexArrays(1, &vao_);
     }
 }
 
-void BloomPass::execute(
+void HDRPass::execute(
     unsigned int texture,
-    const RenderTarget& target
+    const RenderTarget& target,
+    float exposure
 ) const {
     if (texture == 0) return;
 
@@ -66,6 +67,8 @@ void BloomPass::execute(
     glDisable(GL_CULL_FACE);
 
     shader_->use();
+
+    shader_->setUniformFloat("uExposure", exposure);
 
     glBindTextureUnit(0, texture);
     glBindVertexArray(vao_);

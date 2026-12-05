@@ -44,21 +44,19 @@ private:
 }
 
 namespace Wrench::Colors {
-
-constexpr Color White     = {1.0f,  1.0f,  1.0f };
-constexpr Color Black     = {0.0f,  0.0f,  0.0f };
-constexpr Color Gray      = {0.5f,  0.5f,  0.5f };
-constexpr Color LightGray = {0.75f, 0.75f, 0.75f};
-constexpr Color DarkGray  = {0.25f, 0.25f, 0.25f};
-constexpr Color Red       = {1.0f,  0.0f,  0.0f };
-constexpr Color Green     = {0.0f,  1.0f,  0.0f };
-constexpr Color Blue      = {0.0f,  0.0f,  1.0f };
-constexpr Color Yellow    = {1.0f,  1.0f,  0.0f };
-constexpr Color Cyan      = {0.0f,  1.0f,  1.0f };
-constexpr Color Magenta   = {1.0f,  0.0f,  1.0f };
-constexpr Color Orange    = {1.0f,  0.5f,  0.0f };
-constexpr Color Purple    = {0.5f,  0.0f,  0.5f };
-constexpr Color Pink      = {1.0f,  0.4f,  0.7f };
-constexpr Color Brown     = {0.4f,  0.26f, 0.13f};
-
+    constexpr Color White = {1.0f, 1.0f, 1.0f};
+    constexpr Color Black = {0.0f, 0.0f, 0.0f};
+    constexpr Color Gray = {0.214f, 0.214f, 0.214f};
+    constexpr Color LightGray = {0.522f, 0.522f, 0.522f};
+    constexpr Color DarkGray = {0.051f, 0.051f, 0.051f};
+    constexpr Color Red = {1.0f, 0.0f, 0.0f};
+    constexpr Color Green = {0.0f, 1.0f, 0.0f};
+    constexpr Color Blue = {0.0f, 0.0f, 1.0f};
+    constexpr Color Yellow = {1.0f, 1.0f, 0.0f};
+    constexpr Color Cyan = {0.0f, 1.0f, 1.0f};
+    constexpr Color Magenta = {1.0f, 0.0f, 1.0f};
+    constexpr Color Orange = {1.0f, 0.214f, 0.0f};
+    constexpr Color Purple = {0.214f, 0.0f, 0.214f};
+    constexpr Color Pink = {1.0f, 0.133f, 0.451f};
+    constexpr Color Brown = {0.133f, 0.055f, 0.007f};
 }

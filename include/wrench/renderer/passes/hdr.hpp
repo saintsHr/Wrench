@@ -30,19 +30,20 @@ SOFTWARE.
 
 namespace Wrench::Renderer::Passes {
 
-class BloomPass {
+class HDRPass {
 public:
-    BloomPass();
-    ~BloomPass();
+    HDRPass();
+    ~HDRPass();
 
-    BloomPass(const BloomPass&) = delete;
-    BloomPass& operator=(const BloomPass&) = delete;
-    BloomPass(BloomPass&& other) = delete;
-    BloomPass& operator=(BloomPass&& other) = delete;
+    HDRPass(const HDRPass&) = delete;
+    HDRPass& operator=(const HDRPass&) = delete;
+    HDRPass(HDRPass&& other) = delete;
+    HDRPass& operator=(HDRPass&& other) = delete;
 
     void execute(
         unsigned int texture,
-        const RenderTarget& target
+        const RenderTarget& target,
+        float exposure
     ) const;
 private:
     std::unique_ptr<Shader> shader_ = nullptr;
