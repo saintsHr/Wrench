@@ -72,6 +72,7 @@ add_library(Wrench STATIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/bloom.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/scene.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/fxaa.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/hdr.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/target.cpp
 
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/components/camera.cpp
