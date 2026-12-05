@@ -101,8 +101,7 @@ void PresentPass::execute(
     uint32_t source_width,
     uint32_t source_height,
     uint32_t target_width,
-    uint32_t target_height,
-    float exposure
+    uint32_t target_height
 ) const {
     if (
         source_width == 0 || source_height == 0 ||
@@ -144,8 +143,6 @@ void PresentPass::execute(
     glDisable(GL_CULL_FACE);
 
     shader_->use();
-
-    shader_->setUniformFloat("uExposure", exposure);
 
     glBindTextureUnit(0, texture);
     glBindVertexArray(vao_);
