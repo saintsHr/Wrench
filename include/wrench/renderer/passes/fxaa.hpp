@@ -25,7 +25,7 @@ SOFTWARE.
 #pragma once
 
 #include "wrench/renderer/target.hpp"
-#include "wrench/renderer/shader.hpp"
+#include "wrench/renderer/shader/shader.hpp"
 
 #include <memory>
 

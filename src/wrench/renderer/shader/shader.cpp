@@ -22,7 +22,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#include "wrench/renderer/shader.hpp"
+#include "wrench/renderer/shader/shader.hpp"
 #include "wrench/utils/log.hpp"
 #include <cstdlib>
 #include <glad.h>

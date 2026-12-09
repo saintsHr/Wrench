@@ -23,7 +23,7 @@ SOFTWARE.
 */
 
 #include "wrench/renderer/passes/present.hpp"
-#include "wrench/renderer/shader.hpp"
+#include "wrench/renderer/shader/shader.hpp"
 #include "_embedded_shaders.hpp"
 #include <cstdint>
 #include <glad.h>

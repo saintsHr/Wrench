@@ -30,7 +30,7 @@ SOFTWARE.
 #include "wrench/window/window.hpp"
 
 #include "wrench/renderer/renderer.hpp"
-#include "wrench/renderer/shader.hpp"
+#include "wrench/renderer/shader/shader.hpp"
 #include "wrench/renderer/mesh.hpp"
 
 #include "wrench/scene/components/camera.hpp"

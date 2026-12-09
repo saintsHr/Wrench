@@ -23,13 +23,30 @@ SOFTWARE.
 */
 
 #include "wrench/renderer/passes/scene.hpp"
-#include "wrench/renderer/shader.hpp"
+#include "wrench/renderer/shader/shader.hpp"
 #include "_embedded_shaders.hpp"
 #include "wrench/scene/components/drawable.hpp"
 #include "wrench/scene/components/transform.hpp"
 #include "wrench/utils/log.hpp"
 #include <glad.h>
 #include <memory>
+#include <vector>
+
+namespace {
+
+struct alignas(16) AmbientLightData {
+    float color[3];
+    float intensity;
+};
+
+struct alignas(16) DirectionalLightData {
+    float direction[3];
+    float padding_;
+    float color[3];
+    float intensity;
+};
+
+}
 
 namespace Wrench::Renderer::Passes {
 
@@ -49,7 +66,7 @@ void ScenePass::execute(
     const Mat4& view,
     const Mat4& projection,
     const RenderTarget& target
-) const {
+) {
     target.bind();
 
     glEnable(GL_DEPTH_TEST);
@@ -100,9 +117,6 @@ void ScenePass::execute(
         shader_->setUniformMat4("uView", view);
         shader_->setUniformMat4("uProjection", projection);
 
-        shader_->setUniformColor("uAmbientLightColor", scene.ambientLight.color);
-        shader_->setUniformFloat("uAmbientLightIntensity", scene.ambientLight.intensity);
-
         shader_->setUniformColor("uColor", drawable->material.color);
         shader_->setUniformVec2("uTiling", drawable->material.tiling);
         if (drawable->material.texture != nullptr) {
@@ -112,6 +126,45 @@ void ScenePass::execute(
             glBindTextureUnit(0, 0);
             shader_->setUniformBool("uHasTexture", false);
         }
+
+        lights_.clear();
+
+        AmbientLightData ambient_light;
+
+        ambient_light.color[0] = scene.ambientLight.color.r;
+        ambient_light.color[1] = scene.ambientLight.color.g;
+        ambient_light.color[2] = scene.ambientLight.color.b;
+        ambient_light.intensity = scene.ambientLight.intensity;
+
+        std::vector<DirectionalLightData> directional_lights;
+
+        for (auto light : scene.directionalLights) {
+            DirectionalLightData data;
+
+            data.color[0] = light->color.r;
+            data.color[1] = light->color.g;
+            data.color[2] = light->color.b;
+            data.direction[0] = light->direction.x;
+            data.direction[1] = light->direction.y;
+            data.direction[2] = light->direction.z;
+            data.intensity = light->intensity;
+
+            directional_lights.push_back(data);
+        }
+
+        lights_.add(&ambient_light, sizeof(ambient_light));
+        lights_.add(
+            directional_lights.data(),
+            directional_lights.size() * sizeof(DirectionalLightData)
+        );
+
+        lights_.upload();
+        lights_.bind();
+
+        shader_->setUniformUint(
+            "uDirectionalLightsCount",
+            static_cast<unsigned int>(directional_lights.size())
+        );
 
         drawable->mesh->draw();
     }
