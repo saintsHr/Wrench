@@ -26,62 +26,22 @@ SOFTWARE.
 
 #include "wrench/scene/components/lights/ambient.hpp"
 #include "wrench/scene/components/lights/directional.hpp"
-#include "wrench/scene/data.hpp"
-#include <string>
+#include "wrench/scene/internal/node.hpp"
 #include <vector>
 #include <memory>
 #include <typeindex>
-#include <unordered_map>
-#include <cassert>
 
 namespace Wrench::Scene {
 
-class Node;
-class Component;
 class Scene;
 class Entity;
 
 class TransformComponent;
 class CameraComponent;
 
-class Node {
-public:
-    std::string name;
-
-    NodeID id;
-    NodeID parent = InvalidNode;
-
-    std::vector<NodeID> children;
-    std::vector<ComponentID> components;
-};
-
-class Component {
-
-friend class Scene;
-
-public:
-    virtual ~Component() = default;
-
-    ComponentID id;
-    NodeID owner = InvalidNode;
-
-    Scene& scene() const;
-    Node* node() const;
-
-    virtual void onAttach() {}
-    virtual void onDetach() {}
-
-protected:
-
-private:
-    Scene* scene_ = nullptr;
-};
-
 class Scene {
 public:
     Scene();
-
-    NodeID root() const { return root_; }
 
     NodeID createNode(NodeID parent = InvalidNode);
     bool removeNode(NodeID id);
@@ -166,8 +126,11 @@ public:
 
     NodeID activeCamera = InvalidNode;
 
-    Wrench::Scene::Lights::AmbientLight ambientLight;
-    std::vector<std::shared_ptr<Wrench::Scene::Lights::DirectionalLight>> directionalLights;
+    Wrench::Scene::Components::AmbientLight* getAmbientLight();
+    std::vector<Wrench::Scene::Components::DirectionalLight*> getDirectionalLights();
+
+    Wrench::Scene::Components::DirectionalLight* addDirectionalLight();
+    bool removeDirectionalLight(Wrench::Scene::Components::DirectionalLight* light);
 
 private:
     struct ComponentSlot {
@@ -185,63 +148,6 @@ private:
     ComponentID insert_component_(std::unique_ptr<Component> comp);
     void erase_from_registry_(std::type_index type, ComponentID id);
     bool detach_and_remove_component_(Node& owner, ComponentID cid);
-};
-
-class Entity {
-
-friend class Scene;
-
-public:
-    Entity() = default;
-
-    explicit operator bool() const {
-        return valid();
-    }
-
-    template<typename T, typename... Args>
-    T* addComponent(Args&&... args) {
-        if (!valid()) return nullptr;
-
-        ComponentID cid = scene_->createComponent<T>(
-            id_, std::forward<Args>(args)...
-        );
-
-        if (cid == InvalidComponent) return nullptr;
-
-        return static_cast<T*>(scene_->getComponent(cid));
-    }
-
-    template<typename T>
-    bool removeComponent(T* component) {
-        if (!component) return false;
-        return scene_->removeComponent(component->id);
-    }
-
-    template<typename T>
-    T* getComponent() {
-        return scene_->getComponentOfType<T>(id_);
-    }
-
-    template<typename T>
-    std::vector<T*> getComponents() {
-        return scene_->getComponentsOfType<T>(id_);
-    }
-
-    Scene& scene() const;
-    NodeID id() const;
-
-    Node* node();
-    const Node* node() const;
-
-    bool valid() const;
-
-protected:
-
-private:
-    Entity(Scene* scene, NodeID id) : id_(id), scene_(scene) {}
-
-    NodeID id_ = InvalidNode;
-    Scene* scene_ = nullptr;
 };
 
 }

@@ -26,7 +26,8 @@ SOFTWARE.
 
 #include "wrench/assets/manager.hpp"
 #include "wrench/core/application.hpp"
-#include "wrench/input/input.hpp"
+#include "wrench/input/keyboard.hpp"
+#include "wrench/input/mouse.hpp"
 #include "wrench/renderer/renderer.hpp"
 #include "wrench/utils/log.hpp"
 #include "wrench/utils/timer.hpp"

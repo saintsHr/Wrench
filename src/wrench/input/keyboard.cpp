@@ -22,7 +22,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#include "wrench/input/input.hpp"
+#include "wrench/input/keyboard.hpp"
 #include <GLFW/glfw3.h>
 
 namespace Wrench::Input {
@@ -37,50 +37,6 @@ void Keyboard::on_key_event(Key key, bool pressed) {
     } else {
         pressed_keys_.erase(key);
     }
-}
-
-bool Mouse::isButtonDown(MouseButton button) const {
-    return pressed_buttons_.find(button) != pressed_buttons_.end();
-}
-
-Vec2 Mouse::getPosition() const {
-    return position_;
-}
-
-Vec2 Mouse::getDelta() const {
-    return delta_;
-}
-
-void Mouse::update() {
-    delta_ = position_ - old_position_;
-    old_position_ = position_;
-}
-
-void Mouse::setMouseMode(MouseMode mode) {
-    switch (mode) {
-        case MouseMode::Normal: glfwSetInputMode(window_, GLFW_CURSOR, GLFW_CURSOR_NORMAL); break;
-        case MouseMode::Hidden: glfwSetInputMode(window_, GLFW_CURSOR, GLFW_CURSOR_HIDDEN); break;
-        case MouseMode::Locked: glfwSetInputMode(window_, GLFW_CURSOR, GLFW_CURSOR_DISABLED); break;
-        default: break;
-    }
-
-    mode_ = mode;
-}
-
-MouseMode Mouse::getMouseMode() const {
-    return mode_;
-}
-
-void Mouse::on_button_event(MouseButton button, bool pressed) {
-    if (pressed) {
-        pressed_buttons_.insert(button);
-    } else {
-        pressed_buttons_.erase(button);
-    }
-}
-
-void Mouse::on_move_event(Vec2 position) {
-    position_ = position;
 }
 
 }

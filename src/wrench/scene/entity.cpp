@@ -15,13 +15,37 @@ copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 */
 
-#include "wrench/scene/components/lights/ambient.hpp"
+#include "wrench/scene/entity.hpp"
+#include <cassert>
 
-namespace Wrench::Scene::Lights {
+namespace Wrench::Scene {
 
+Scene& Entity::scene() const {
+    assert(scene_);
+    return *scene_;
+}
 
+NodeID Entity::id() const {
+    return id_;
+}
+
+Node* Entity::node() {
+    return scene_->getNode(id_);
+}
+
+const Node* Entity::node() const {
+    return scene_->getNode(id_);
+}
+
+bool Entity::valid() const {
+    return scene_ && scene_->isNodeValid(id_);
+}
 
 }

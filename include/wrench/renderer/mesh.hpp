@@ -26,6 +26,7 @@ SOFTWARE.
 
 #include "wrench/utils/vector/vec3.hpp"
 #include "wrench/utils/vector/vec2.hpp"
+#include <cstddef>
 #include <vector>
 
 namespace Wrench::Renderer {
@@ -58,7 +59,7 @@ public:
 protected:
 
 private:
-	unsigned int indexCount_ = 0;
+	size_t indexCount_ = 0;
 
 	unsigned int vao_ = 0;
 	unsigned int vbo_ = 0;
@@ -69,10 +70,14 @@ private:
 
 namespace Wrench::Renderer::Primitives {
 
-MeshData Quad();
-MeshData Cube();
-MeshData Sphere(unsigned int widthSegments = 32, unsigned int heightSegments = 16);
-MeshData Cone(unsigned int radialSegments = 32);
-MeshData Cylinder(unsigned int radialSegments = 32);
+MeshData cube();
+MeshData sphere(size_t widthSegments = 32, size_t heightSegments = 16);
+MeshData cone(size_t radialSegments = 32);
+MeshData cylinder(size_t radialSegments = 32);
+MeshData wedge();
+MeshData capsule(size_t radialSegments = 32, size_t hemisphereSegments = 16);
+MeshData prism();
+MeshData torus(size_t majorSegments = 32, size_t minorSegments = 16);
+MeshData pyramid();
 
 }

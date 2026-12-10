@@ -24,12 +24,13 @@ SOFTWARE.
 
 #pragma once
 
+#include "wrench/scene/component.hpp"
 #include "wrench/utils/color.hpp"
 #include "wrench/utils/vector/vec3.hpp"
 
-namespace Wrench::Scene::Lights {
+namespace Wrench::Scene::Components {
 
-class DirectionalLight {
+class DirectionalLight : public Wrench::Scene::Component {
 public:
     Vec3 direction = Vec3(-0.5f, -1.0f, -0.5f).normalized();
     Color color = Color(1.0f, 1.0f, 1.0f);

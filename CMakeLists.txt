@@ -79,7 +79,8 @@ add_library(Wrench STATIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/components/drawable.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/components/transform.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/scene.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/components/lights/ambient.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/component.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/entity.cpp
 
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/utils/log.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/utils/timer.cpp
@@ -90,7 +91,8 @@ add_library(Wrench STATIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/assets/texture.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/assets/manager.cpp
 
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/input/input.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/input/keyboard.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/input/mouse.cpp
 
     ${GENERATED_SHADER_CPP}
 

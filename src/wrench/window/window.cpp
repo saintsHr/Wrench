@@ -25,7 +25,8 @@ SOFTWARE.
 #include "wrench/window/window.hpp"
 #include "wrench/utils/log.hpp"
 #include "wrench/utils/vector/vec2.hpp"
-#include "wrench/input/input.hpp"
+#include "wrench/input/mouse.hpp"
+#include "wrench/input/keyboard.hpp"
 #include <GLFW/glfw3.h>
 #include <cstdint>
 #include <functional>

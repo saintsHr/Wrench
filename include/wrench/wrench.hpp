@@ -24,29 +24,48 @@ SOFTWARE.
 
 #pragma once
 
-#include "wrench/core/engine.hpp"
 #include "wrench/core/application.hpp"
+#include "wrench/core/engine.hpp"
 
 #include "wrench/window/window.hpp"
 
-#include "wrench/renderer/renderer.hpp"
-#include "wrench/renderer/shader/shader.hpp"
-#include "wrench/renderer/mesh.hpp"
+#include "wrench/input/keyboard.hpp"
+#include "wrench/input/mouse.hpp"
+
+#include "wrench/assets/asset.hpp"
+#include "wrench/assets/image.hpp"
+#include "wrench/assets/manager.hpp"
+#include "wrench/assets/texture.hpp"
+
+#include "wrench/scene/component.hpp"
+#include "wrench/scene/entity.hpp"
+#include "wrench/scene/scene.hpp"
 
 #include "wrench/scene/components/camera.hpp"
 #include "wrench/scene/components/drawable.hpp"
 #include "wrench/scene/components/transform.hpp"
-#include "wrench/scene/scene.hpp"
+#include "wrench/scene/components/lights/ambient.hpp"
+#include "wrench/scene/components/lights/directional.hpp"
 
+#include "wrench/renderer/material.hpp"
+#include "wrench/renderer/mesh.hpp"
+#include "wrench/renderer/renderer.hpp"
+#include "wrench/renderer/target.hpp"
+
+#include "wrench/renderer/shader/shader.hpp"
+#include "wrench/renderer/shader/shader_storage.hpp"
+
+#include "wrench/renderer/passes/fxaa.hpp"
+#include "wrench/renderer/passes/hdr.hpp"
+#include "wrench/renderer/passes/present.hpp"
+#include "wrench/renderer/passes/scene.hpp"
+
+#include "wrench/utils/color.hpp"
 #include "wrench/utils/math.hpp"
+#include "wrench/utils/timer.hpp"
+
 #include "wrench/utils/vector/vec2.hpp"
 #include "wrench/utils/vector/vec3.hpp"
 #include "wrench/utils/vector/mat4.hpp"
 #include "wrench/utils/vector/quaternion.hpp"
-
-#include "wrench/utils/log.hpp"
-#include "wrench/utils/timer.hpp"
-
-#include "wrench/input/input.hpp"
-
-#include "wrench/assets/image.hpp"
+#include "wrench/utils/vector/transform.hpp"

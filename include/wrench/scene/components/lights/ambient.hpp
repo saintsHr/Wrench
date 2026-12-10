@@ -24,14 +24,15 @@ SOFTWARE.
 
 #pragma once
 
+#include "wrench/scene/component.hpp"
 #include "wrench/utils/color.hpp"
 
-namespace Wrench::Scene::Lights {
+namespace Wrench::Scene::Components {
 
-class AmbientLight {
+class AmbientLight : public Wrench::Scene::Component {
 public:
     Color color = Color(1.0f, 1.0f, 1.0f);
-    float intensity = 1.0f;
+    float intensity = 0.1f;
 protected:
 
 private:

@@ -23,6 +23,8 @@ SOFTWARE.
 */
 
 #include "wrench/scene/scene.hpp"
+#include "wrench/scene/component.hpp"
+#include "wrench/scene/entity.hpp"
 #include <algorithm>
 #include <cassert>
 
@@ -33,6 +35,10 @@ Scene::Scene() {
     Node* r = node_pool_.get(root_);
     r->id = root_;
     r->parent = InvalidNode;
+
+    Entity rootEntity = getEntity(root_);
+
+    rootEntity.addComponent<Wrench::Scene::Components::AmbientLight>();
 }
 
 NodeID Scene::createNode(NodeID parentId) {
@@ -164,33 +170,28 @@ bool Scene::removeComponent(ComponentID id) {
     return detach_and_remove_component_(*owner, id);
 }
 
-Scene& Component::scene() const {
-    return *scene_;
+Wrench::Scene::Components::AmbientLight* Scene::getAmbientLight() {
+    return getEntity(root_).getComponent<Wrench::Scene::Components::AmbientLight>();
 }
 
-Node* Component::node() const {
-    return scene_->getNode(owner);
+std::vector<Wrench::Scene::Components::DirectionalLight*> Scene::getDirectionalLights() {
+    return getComponentsOfType<Wrench::Scene::Components::DirectionalLight>(root_);
 }
 
-Scene& Entity::scene() const {
-    assert(scene_);
-    return *scene_;
+Wrench::Scene::Components::DirectionalLight* Scene::addDirectionalLight() {
+    Entity entity = getEntity(root_);
+    if (!entity.valid()) return nullptr;
+
+    return entity.addComponent<Wrench::Scene::Components::DirectionalLight>();
 }
 
-NodeID Entity::id() const {
-    return id_;
-}
+bool Scene::removeDirectionalLight(Wrench::Scene::Components::DirectionalLight* light) {
+    if (!light || light->owner != root_) return false;
 
-Node* Entity::node() {
-    return scene_->getNode(id_);
-}
+    Component* component = getComponent(light->id);
+    if (component != light) return false;
 
-const Node* Entity::node() const {
-    return scene_->getNode(id_);
-}
-
-bool Entity::valid() const {
-    return scene_ && scene_->isNodeValid(id_);
+    return removeComponent(light->id);
 }
 
 }

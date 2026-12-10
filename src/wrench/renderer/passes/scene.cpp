@@ -131,14 +131,14 @@ void ScenePass::execute(
 
         AmbientLightData ambient_light;
 
-        ambient_light.color[0] = scene.ambientLight.color.r;
-        ambient_light.color[1] = scene.ambientLight.color.g;
-        ambient_light.color[2] = scene.ambientLight.color.b;
-        ambient_light.intensity = scene.ambientLight.intensity;
+        ambient_light.color[0] = scene.getAmbientLight()->color.r;
+        ambient_light.color[1] = scene.getAmbientLight()->color.g;
+        ambient_light.color[2] = scene.getAmbientLight()->color.b;
+        ambient_light.intensity = scene.getAmbientLight()->intensity;
 
         std::vector<DirectionalLightData> directional_lights;
 
-        for (auto light : scene.directionalLights) {
+        for (auto light : scene.getDirectionalLights()) {
             DirectionalLightData data;
 
             data.color[0] = light->color.r;
