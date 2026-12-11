@@ -22,7 +22,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#include "wrench/renderer/shader/shader_storage.hpp"
+#include "wrench/renderer/shader/storage.hpp"
 #include <cstring>
 #include <glad.h>
 
@@ -54,7 +54,6 @@ void ShaderStorage::add(const void *src, size_t size) {
 
 void ShaderStorage::clear() {
     data_.clear();
-    upload();
 }
 
 void ShaderStorage::upload() {

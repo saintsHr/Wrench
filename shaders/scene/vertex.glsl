@@ -15,9 +15,11 @@ out vec3 vNormal;
 out vec2 vUV;
 
 void main() {
-    gl_Position = uProjection * uView * uModel * vec4(aPosition, 1.0);
+    vec4 worldPosition = uModel * vec4(aPosition, 1.0);
 
-    vPosition = (uModel * vec4(aPosition, 1.0)).xyz;
+    vPosition = worldPosition.xyz;
     vNormal = mat3(transpose(inverse(uModel))) * aNormal;
     vUV = aUV * uTiling;
+
+    gl_Position = uProjection * uView * worldPosition;
 }

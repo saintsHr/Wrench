@@ -28,6 +28,7 @@ SOFTWARE.
 #include "wrench/scene/components/drawable.hpp"
 #include "wrench/scene/components/transform.hpp"
 #include "wrench/utils/log.hpp"
+#include "wrench/utils/vector/mat4.hpp"
 #include <glad.h>
 #include <memory>
 #include <vector>
@@ -89,6 +90,12 @@ void ScenePass::execute(
 
     auto drawables = scene.getComponentsOfType<Scene::DrawableComponent>();
 
+    Vec3 cameraPosition = Vec3(
+        view.inverse()(3, 0),
+        view.inverse()(3, 1),
+        view.inverse()(3, 2)
+    );
+
     for (auto* drawable : drawables) {
         Scene::Node* ownerNode = scene.getNode(drawable->owner);
 
@@ -116,9 +123,13 @@ void ScenePass::execute(
         shader_->setUniformMat4("uModel", model);
         shader_->setUniformMat4("uView", view);
         shader_->setUniformMat4("uProjection", projection);
+        shader_->setUniformVec3("uViewPosition", cameraPosition);
 
         shader_->setUniformColor("uColor", drawable->material.color);
         shader_->setUniformVec2("uTiling", drawable->material.tiling);
+        shader_->setUniformFloat("uShininess", drawable->material.shininess);
+        shader_->setUniformFloat("uSpecular", drawable->material.specular);
+
         if (drawable->material.texture != nullptr) {
             glBindTextureUnit(0, drawable->material.texture->id());
             shader_->setUniformBool("uHasTexture", true);

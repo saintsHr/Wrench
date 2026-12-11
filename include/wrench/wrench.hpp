@@ -53,7 +53,7 @@ SOFTWARE.
 #include "wrench/renderer/target.hpp"
 
 #include "wrench/renderer/shader/shader.hpp"
-#include "wrench/renderer/shader/shader_storage.hpp"
+#include "wrench/renderer/shader/storage.hpp"
 
 #include "wrench/renderer/passes/fxaa.hpp"
 #include "wrench/renderer/passes/hdr.hpp"

@@ -59,4 +59,5 @@ namespace Wrench::Colors {
     constexpr Color Purple = {0.214f, 0.0f, 0.214f};
     constexpr Color Pink = {1.0f, 0.133f, 0.451f};
     constexpr Color Brown = {0.133f, 0.055f, 0.007f};
+    constexpr Color Coral = {1.0f, 0.215f, 0.080f};
 }

@@ -1,4 +1,3 @@
-
 #version 460 core
 
 struct AmbientLightData {
@@ -23,21 +22,33 @@ layout(std430, binding = 0) readonly buffer lightsBuffer {
 
 uniform uint uDirectionalLightsCount;
 
+uniform vec3 uViewPosition;
+
+uniform float uShininess;
+uniform float uSpecular;
+
 in vec3 vPosition;
 in vec3 vNormal;
 in vec2 vUV;
 
 out vec4 vColor;
 
-vec3 calculateDirectionalLight(
-    DirectionalLightData light,
-    vec3 normal
-) {
+vec3 calculateDirectionalLight(DirectionalLightData light, vec3 normal) {
     vec3 lightDir = normalize(-light.direction);
+    vec3 viewDir = normalize(uViewPosition - vPosition);
+    vec3 reflectDir = reflect(-lightDir, normal);
 
-    float diffuse = max(dot(normal, lightDir), 0.0);
+    float diffuseFactor = max(dot(normal, lightDir), 0.0);
+    float specularFactor = 0.0;
 
-    return light.color * light.intensity * diffuse;
+    if (diffuseFactor > 0.0) {
+        specularFactor = pow(max(dot(viewDir, reflectDir), 0.0), uShininess);
+    }
+
+    vec3 diffuse = diffuseFactor * light.color;
+    vec3 specular = uSpecular * specularFactor * light.color;
+
+    return (diffuse + specular) * light.intensity;
 }
 
 void main() {

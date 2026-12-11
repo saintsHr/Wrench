@@ -67,7 +67,7 @@ add_library(Wrench STATIC
 
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/renderer.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/shader/shader.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/shader/shader_storage.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/shader/storage.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/mesh.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/present.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/scene.cpp

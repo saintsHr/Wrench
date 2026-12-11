@@ -32,7 +32,11 @@ namespace Wrench::Renderer {
 
 class Material {
 public:
-	Color color = Color(1.0f, 1.0f, 1.0f);
+    Color color = Color(1.0f, 1.0f, 1.0f);
+
+    float shininess = 32.0f;
+    float specular = 0.5f;
+
 	Assets::Texture *texture = nullptr;
 	Vec2 tiling = Vec2(1.0f, 1.0f);
 protected:
