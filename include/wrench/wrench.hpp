@@ -44,6 +44,7 @@ SOFTWARE.
 #include "wrench/scene/components/camera.hpp"
 #include "wrench/scene/components/drawable.hpp"
 #include "wrench/scene/components/transform.hpp"
+#include "wrench/scene/components/rigidbody.hpp"
 #include "wrench/scene/components/lights/ambient.hpp"
 #include "wrench/scene/components/lights/directional.hpp"
 

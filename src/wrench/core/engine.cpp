@@ -183,6 +183,14 @@ const Window::Window& Engine::window(void) const {
 	return window_;
 }
 
+Physics::Physics& Engine::physics(void) {
+    return physics_;
+}
+
+const Physics::Physics& Engine::physics(void) const {
+    return physics_;
+}
+
 Renderer::Renderer& Engine::renderer(void) {
 	return renderer_;
 }

@@ -102,6 +102,13 @@ Entity Scene::getEntity(NodeID id) {
     return Entity(this, id);
 }
 
+std::vector<Entity> Scene::getEntities() {
+    std::vector<Entity> entities;
+    Node* parent = getNode(root_);
+    getEntitiesChildren(entities, parent);
+    return entities;
+}
+
 bool Scene::isNodeValid(NodeID id) const {
     return node_pool_.isValid(id);
 }
@@ -192,6 +199,16 @@ bool Scene::removeDirectionalLight(Wrench::Scene::Components::DirectionalLight* 
     if (component != light) return false;
 
     return removeComponent(light->id);
+}
+
+void Scene::getEntitiesChildren(std::vector<Entity> &entities, Node *parent) {
+    if (!parent) return;
+
+    for (size_t i = 0; i < parent->children.size(); i++) {
+        Node* node = getNode(parent->children[i]);
+        entities.push_back(Entity(this, node->id));
+        getEntitiesChildren(entities, node);
+    }
 }
 
 }

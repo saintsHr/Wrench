@@ -38,6 +38,8 @@ class Entity;
 
 class TransformComponent;
 class CameraComponent;
+class RigidBodyComponent;
+class ColliderComponent;
 
 class Scene {
 public:
@@ -51,6 +53,7 @@ public:
 
     Entity createEntity(NodeID parent = InvalidNode);
     Entity getEntity(NodeID id);
+    std::vector<Entity> getEntities();
 
     template<typename T, typename... Args>
     ComponentID createComponent(NodeID parent, Args&&... args) {
@@ -148,6 +151,7 @@ private:
     ComponentID insert_component_(std::unique_ptr<Component> comp);
     void erase_from_registry_(std::type_index type, ComponentID id);
     bool detach_and_remove_component_(Node& owner, ComponentID cid);
+    void getEntitiesChildren(std::vector<Entity>& entities, Node *parent);
 };
 
 }

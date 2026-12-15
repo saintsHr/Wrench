@@ -28,6 +28,7 @@ SOFTWARE.
 #include "wrench/core/application.hpp"
 #include "wrench/input/keyboard.hpp"
 #include "wrench/input/mouse.hpp"
+#include "wrench/physics/physics.hpp"
 #include "wrench/renderer/renderer.hpp"
 #include "wrench/utils/log.hpp"
 #include "wrench/utils/timer.hpp"
@@ -45,7 +46,10 @@ public:
 	Window::Window& window(void);
 	const Window::Window& window(void) const;
 
-	Renderer::Renderer& renderer(void);
+    Physics::Physics& physics(void);
+	const Physics::Physics& physics(void) const;
+	
+    Renderer::Renderer& renderer(void);
 	const Renderer::Renderer& renderer(void) const;
 
 	Input::Keyboard& keyboard(void);
@@ -68,6 +72,7 @@ private:
 	Timer dt_timer_;
 
 	Window::Window window_;
+    Physics::Physics physics_;
 	Renderer::Renderer renderer_;
 	Input::Keyboard keyboard_;
 	Input::Mouse mouse_;
