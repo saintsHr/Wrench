@@ -30,17 +30,7 @@ namespace Wrench::Scene {
 
 class RigidBodyComponent : public Component {
 public:
-    float mass;
-    bool initialized = false;
-    Vec3 previousPosition;
-    Vec3 currentPosition;
-    
-    Vec3 getSpeed() const;
-    Vec3 getForce() const;
-
-    void setSpeed(Vec3 speed);
-    void setForce(Vec3 force);
-private:
+    float mass = 1.0f;
     Vec3 force = Vec3(0.0f, 0.0f, 0.0f);
     Vec3 speed = Vec3(0.0f, 0.0f, 0.0f);
 };

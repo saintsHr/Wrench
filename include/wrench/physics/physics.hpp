@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2026 Athumjs
+Copyright (c) 2026 saintsHr
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -24,6 +24,7 @@ SOFTWARE.
 
 #pragma once
 
+#include "wrench/scene/entity.hpp"
 #include <wrench/scene/scene.hpp>
 #include <wrench/utils/vector/vec3.hpp>
 
@@ -31,13 +32,15 @@ namespace Wrench::Physics {
 
 class Physics {
 public:
-    void physicsScene(Scene::Scene& scene, float dt);
-    void setGravity(Vec3 gravity);
-    Vec3 getGravity();
-private:
-    void applyPhysics(Scene::Scene& scene, float dt);
     Vec3 gravity = Wrench::Vec3(0.0f, -9.81f, 0.0f);
-    float accumulator = 0.0f;
+
+    void physicsScene(Scene::Scene& scene, float dt);
+
+private:
+    void apply_physics_entity_(Scene::Entity& entity);
+    void clean_physics_entity_(Scene::Entity& entity);
+
+    float accumulator_ = 0.0f;
 };
 
 }

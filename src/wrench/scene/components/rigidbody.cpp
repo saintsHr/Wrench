@@ -26,20 +26,6 @@ SOFTWARE.
 
 namespace Wrench::Scene {
 
-Vec3 RigidBodyComponent::getSpeed() const {
-    return this->speed;
-}
 
-Vec3 RigidBodyComponent::getForce() const {
-    return this->force;
-}
-
-void RigidBodyComponent::setSpeed(Vec3 speed) {
-    this->speed = speed;
-}
-
-void RigidBodyComponent::setForce(Vec3 force) {
-    this->force = force;
-}
 
 }

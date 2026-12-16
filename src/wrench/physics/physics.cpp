@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2026 Athumjs
+Copyright (c) 2026 saintsHr
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,60 +22,75 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
+#include "wrench/utils/vector/vec3.hpp"
 #include <wrench/physics/physics.hpp>
 #include <wrench/scene/entity.hpp>
 #include <wrench/scene/components/rigidbody.hpp>
 #include <wrench/scene/components/transform.hpp>
 
+namespace {
+
+constexpr float physics_dt = 1.0f / 60.0f;
+
+}
+
 namespace Wrench::Physics {
 
 void Physics::physicsScene(Scene::Scene &scene, float dt) {
-    const float DT = 1.0f / 60.0f;
+    if (dt <= 0.0f) return;
     if (dt > 0.25f) dt = 0.25f;
-    accumulator += dt;
 
-    while (accumulator >= DT) {
-        applyPhysics(scene, DT);
-        accumulator -= DT;
-    }
+    accumulator_ += dt;
 
-    const float alpha = accumulator / DT;
-    std::vector<Scene::Entity> entities = scene.getEntities();
-    for (size_t i = 0; i < entities.size(); i++) {
-        Scene::Entity entity = entities[i];
-        auto entity_rc = entity.getComponent<Scene::RigidBodyComponent>();
-        auto entity_tc = entity.getComponent<Scene::TransformComponent>();
-        if (!entity_rc || !entity_tc || entity_rc->mass <= 0.0f || !entity_rc->initialized) continue;
-        entity_tc->setPosition(entity_rc->currentPosition * alpha + entity_rc->previousPosition * (1.0f - alpha));
-    }
-}
+    auto entities = scene.getEntities();
+    bool simulated = false;
 
-void Physics::setGravity(Vec3 gravity) {
-    this->gravity = gravity;
-}
+    while (accumulator_ >= physics_dt) {
+        simulated = true;
 
-Vec3 Physics::getGravity() {
-    return this->gravity;
-}
-
-void Physics::applyPhysics(Scene::Scene &scene, float dt) {
-    std::vector<Scene::Entity> entities = scene.getEntities();
-    for (size_t i = 0; i < entities.size(); i++) {
-        Scene::Entity entity = entities[i];
-        auto entity_rc = entity.getComponent<Scene::RigidBodyComponent>();
-        auto entity_tc = entity.getComponent<Scene::TransformComponent>();
-        if (!entity_rc || !entity_tc || entity_rc->mass <= 0.0f) continue;
-        if (!entity_rc->initialized) {
-            entity_rc->currentPosition = entity_tc->getPosition();
-            entity_rc->initialized = true;
+        for (auto &entity : entities) {
+            apply_physics_entity_(entity);
         }
 
-        Vec3 accelaration = gravity + (entity_rc->getForce() / entity_rc->mass);
-        entity_rc->setSpeed(entity_rc->getSpeed() + (accelaration * dt));
-        entity_rc->previousPosition = entity_rc->currentPosition;
-        entity_rc->currentPosition += entity_rc->getSpeed() * dt;
-        entity_rc->setForce(Vec3(0.0f, 0.0f, 0.0f));
+        accumulator_ -= physics_dt;
     }
+
+    if (simulated) {
+        for (auto &entity : entities) {
+            clean_physics_entity_(entity);
+        }
+    }
+}
+
+void Physics::apply_physics_entity_(Scene::Entity &entity) {
+    auto rigidBody = entity.getComponent<Scene::RigidBodyComponent>();
+    auto transform = entity.getComponent<Scene::TransformComponent>();
+
+    if (
+        !rigidBody ||
+        !transform ||
+        rigidBody->mass <= 0.0f
+    ) {
+        return;
+    }
+
+    Vec3 acceleration = gravity + (rigidBody->force / rigidBody->mass);
+
+    rigidBody->speed += acceleration * physics_dt;
+
+    transform->setPosition(
+        transform->getPosition() + rigidBody->speed * physics_dt
+    );
+}
+
+void Physics::clean_physics_entity_(Scene::Entity &entity) {
+    auto rigidBody = entity.getComponent<Scene::RigidBodyComponent>();
+
+    if (!rigidBody) {
+        return;
+    }
+
+    rigidBody->force = Vec3(0.0f, 0.0f, 0.0f);
 }
 
 }

@@ -115,15 +115,15 @@ void Engine::run(Application& app) {
 	    float dt = dt_timer_.Tick();
 
 		window_.pollEvents();
-
 		mouse_.update();
 		app.onUpdate(dt);
 
 		app.onRender();
-
 		window_.swapBuffers();
 
-		if (window_.shouldClose()) running_ = false;
+		if (window_.shouldClose()) {
+		    running_ = false;
+		}
 	}
 
 	logger_.Log(
