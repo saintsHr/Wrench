@@ -20,7 +20,7 @@ include(CMakePackageConfigHelpers)
 find_package(glfw3 REQUIRED)
 find_package(OpenGL REQUIRED)
 
-file(GLOB SHADERS
+file(GLOB_RECURSE SHADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/shaders/*.glsl
 )
 
@@ -60,42 +60,13 @@ add_custom_command(
     VERBATIM
 )
 
+file(GLOB_RECURSE WRENCH_SOURCES CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp
+)
+
 add_library(Wrench STATIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/core/engine.cpp
-
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/window/window.cpp
-
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/renderer.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/shader/shader.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/shader/storage.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/mesh.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/present.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/scene.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/fxaa.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/passes/hdr.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/renderer/target.cpp
-
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/components/camera.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/components/drawable.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/components/transform.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/scene.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/component.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/scene/entity.cpp
-
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/utils/log.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/utils/timer.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/utils/vector/vec3.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/utils/vector/vec2.cpp
-
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/assets/image.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/assets/texture.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/assets/manager.cpp
-
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/input/keyboard.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/wrench/input/mouse.cpp
-
+    ${WRENCH_SOURCES}
     ${GENERATED_SHADER_CPP}
-
     ${CMAKE_CURRENT_SOURCE_DIR}/third_party/src/glad.c
     ${CMAKE_CURRENT_SOURCE_DIR}/third_party/src/stb_image.c
 )

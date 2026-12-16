@@ -1,3 +1,4 @@
 /build/
 /install-test/
 /.cache/
+compile_commands.json
